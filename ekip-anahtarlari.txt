@@ -1,0 +1,5 @@
+# Ekip için Google anahtarları. baslat.bat, klasörde .env yoksa bu dosyayı .env olarak kopyalar.
+# Bu iki değer tarayıcıya giden, sitede zaten görünen anahtarlardır; yine de depo GİZLİ kalmalı.
+# Depo herkese açık yapılacaksa önce bu dosyayı silin ve Google Cloud'da harita anahtarını yenileyin.
+EXPO_PUBLIC_GOOGLE_MAPS_KEY=AIzaSyAz0-CPP6VHDeuEuqWD5_z_IOsNcjWWnKo
+EXPO_PUBLIC_GOOGLE_CLIENT_ID=924625106565-3gkrvuhttvq5ak081gqaadofoljnval8.apps.googleusercontent.com

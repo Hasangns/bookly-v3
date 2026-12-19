@@ -7,18 +7,17 @@
 ## Ekip için: 5 dakikada çalıştır
 
 1. **Node.js kur:** [nodejs.org](https://nodejs.org) adresinden LTS sürümü (20 ya da üstü).
-2. **Projeyi indir:** GitHub sayfasında yeşil **Code** düğmesi > **Download ZIP**, sonra ZIP'i bir klasöre çıkar. Git kullanıyorsan:
-   ```
-   git clone https://github.com/Hasangns/bookly-v3.git
-   ```
-3. **(İsteğe bağlı) Google anahtarları:** Hasan'dan `yerel-anahtarlar.txt` dosyasını iste ve proje klasörüne (bu README'nin yanına) koy. Bu dosya olmadan da her şey çalışır; yalnızca Google haritası yerine sitenin kendi haritası görünür ve "Google ile devam et" düğmesi çıkmaz. Google ile giriş yapabilmen için Hasan'ın Gmail adresini Google Cloud'da test kullanıcısı olarak eklemesi de gerekir.
-4. **Başlat:** Windows'ta klasördeki **`baslat.bat`** dosyasına çift tıkla. İlk seferde paketleri kurar (birkaç dakika), sonra iki pencere açar: biri sunucu (`localhost:5000`), biri site. Tarayıcı kendiliğinden **http://localhost:8081** adresini açar.
+2. **GitHub davetini kabul et:** Depo gizli. Hasan seni eklediğinde GitHub'dan gelen e-postadaki **Accept invitation** düğmesine bas.
+3. **Projeyi indir:** [GitHub Desktop](https://desktop.github.com)'u kur ve GitHub hesabınla giriş yap. **File > Clone repository > GitHub.com** sekmesinde `Hasangns/bookly-v3`'ü seç, **Clone**. (Git kullanıyorsan: `git clone https://github.com/Hasangns/bookly-v3.git`.)
+   Harita ve Google girişi için anahtarlar `ekip-anahtarlari.txt` dosyasında hazır; bir şey yapman gerekmiyor. Google ile giriş yapabilmen için Hasan'ın Gmail adresini Google Cloud'da test kullanıcısı olarak eklemesi gerekir; o zamana kadar e-posta ve şifreyle gir.
+4. **Başlat:** GitHub Desktop'ta **Repository > Show in Explorer** ile klasörü aç ve **`baslat.bat`** dosyasına çift tıkla. İlk seferde paketleri kurar (birkaç dakika), sonra iki pencere açar: biri sunucu (`localhost:5000`), biri site. Tarayıcı kendiliğinden **http://localhost:8081** adresini açar.
    Mac ya da Linux'ta iki terminal aç:
    ```
    cd bookly-backend && npm install && npm start      # 1. terminal: sunucu
    npm install && npx expo start --web                 # 2. terminal: site
    ```
 5. **Kapat:** İki pencereyi de kapatman yeterli.
+6. **Güncel kalmak:** Başkaları değişiklik gönderdikçe GitHub Desktop'ta önce **Fetch origin**, sonra **Pull origin** de. Yeni paketler geldiyse `baslat.bat` bunları kendisi kurar.
 
 **Bilmen gerekenler**
 - Her bilgisayar kendi veritabanını kullanır (`bookly-backend/db.json`). Senin açtığın hesaplar, randevular ve mesajlar yalnızca senin bilgisayarındadır; aşağıdaki hazır hesaplar ise her kurulumda otomatik oluşur.
@@ -28,7 +27,7 @@
 
 ## Hazır hesaplar
 
-Bu hesaplar yalnızca kendi bilgisayarında denemek içindir. Şifreler bu sayfada herkese açık yazdığı için siteyi internete açacak biri sunucuyu `BOOKLY_SEED_ACCOUNTS=0` ile başlatmalı ve hesapları silmelidir.
+Bu hesaplar yalnızca kendi bilgisayarında denemek içindir. Depo gizli tutulmalı; herkese açık yapılırsa ya da site internete açılırsa sunucu `BOOKLY_SEED_ACCOUNTS=0` ile başlatılmalı, bu hesaplar silinmeli ve `ekip-anahtarlari.txt` kaldırılıp harita anahtarı yenilenmelidir.
 
 **Yönetici**
 
@@ -71,13 +70,37 @@ Bu hesaplar yalnızca kendi bilgisayarında denemek içindir. Şifreler bu sayfa
 - **İşletmeler**: onayla, yayından kaldır, sayfasını / vitrinini / belgelerini / panelini aç.
 - **Randevular**, **Yorumlar** (uygunsuz yorumu kaldır), **Mesajlar** (iletişim formundan gelenler; Yanıtla e-posta programını açar).
 
+## Değişiklik yapıp göndermek
+
+Herkes kendi **dalında** (branch) çalışır, işi bitince **Pull Request** açar, Hasan bakıp `main`'e alır. Böylece kimse başkasının işini bozmaz; bir şey ters giderse dal silinir, `main` sağlam kalır.
+
+1. GitHub Desktop'ta üstte **Current branch: main** yazdığından emin ol, **Fetch origin** ve **Pull origin** ile güncel hâli al.
+2. **Branch > New branch**: kısa ve ne yaptığını anlatan bir ad ver, ör. `ayse/yorum-filtresi`. **Create branch**.
+3. Kodu değiştir (kendin ya da yapay zekâyla). Siteyi `baslat.bat` ile açıp değişikliği dene.
+4. Kontrolleri çalıştır (proje klasöründe bir terminal aç):
+   ```
+   npx tsc --noEmit
+   cd bookly-backend && npm test
+   ```
+   İkisi de hatasız bitmeli.
+5. GitHub Desktop'ta sol altta **Summary** kutusuna ne yaptığını yaz (ör. "Yorumlara puan filtresi eklendi"), **Commit to ayse/yorum-filtresi**.
+6. Üstte **Publish branch** (sonraki seferlerde **Push origin**).
+7. Çıkan **Create Pull Request** düğmesine bas. GitHub'da açılan sayfada neyi neden değiştirdiğini yaz, ekran görüntüsü ekle, **Create pull request**.
+8. Hasan inceler; düzeltme isterse aynı dalda değiştirip yeniden commit ve push yapman yeterli, Pull Request kendiliğinden güncellenir.
+
+**Göndermeden önce:**
+- `.env`, `yerel-anahtarlar.txt`, `bookly-backend/db.json`, `uploads/`, `documents/` gibi dosyalar zaten gönderilmez (`.gitignore`). GitHub Desktop'ta değişen dosyalar listesinde bunları görürsen işaretini kaldır.
+- Bir Pull Request'te tek bir iş olsun. Küçük ve sık göndermek, büyük ve seyrek göndermekten iyidir.
+- `package.json`'a yeni paket eklediysen bunu Pull Request açıklamasında söyle.
+- Yeni paket eklemediğin hâlde `package-lock.json` değişmiş görünüyorsa (npm sürüm farkından olur) işaretini kaldır, gönderme.
+
 ## Yapay zekâ ile çalışıyorsan
 
 Kodu Claude, ChatGPT ya da başka bir asistanla değiştirecek ya da anlamaya çalışacaksan ona önce şunu söyle:
 
 > "Bu proje Bookly. Önce kök klasördeki `AGENTS.md` ve `README.md` dosyalarını oku, sonra işe başla."
 
-`AGENTS.md` projenin yapısını, nerede ne olduğunu, değişiklikten sonra çalıştırılacak kontrolleri ve uyulacak kuralları anlatır. Asistana `.env`, `yerel-anahtarlar.txt` ya da `bookly-backend/db.json` dosyalarını verme: bunlarda anahtarlar ve kişisel veriler olabilir.
+`AGENTS.md` projenin yapısını, nerede ne olduğunu, değişiklikten sonra çalıştırılacak kontrolleri ve uyulacak kuralları anlatır. Asistana `.env`, `yerel-anahtarlar.txt`, `ekip-anahtarlari.txt` ya da `bookly-backend/db.json` dosyalarını verme: bunlarda anahtarlar ve kişisel veriler olabilir.
 
 ### Yapay zekâ asistanını (sitedeki Asistan sayfası) açmak
 

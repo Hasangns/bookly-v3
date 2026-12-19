@@ -60,11 +60,17 @@ cd bookly-backend && npm test               # 22 sunucu testi
 2. **Yetki sunucuda.** Bir işlemi kimin yapabileceğini istemci değil `server.js` belirler (`requireAuth`, `requireAdmin`, `ownsBusiness`). Yeni uç nokta eklersen yetkisini ve testini de ekle.
 3. **Sahte veri yok.** "Demo", "örnek", uydurma istatistik, sahte AI puanı, sahte ödeme ekleme. Gösterilen her sayı gerçek veriden hesaplanmalı.
 4. **Ödeme yok.** Ödeme randevu günü işletmede yapılır; kart bilgisi isteme.
-5. **Gizli dosyalar.** `.env`, `yerel-anahtarlar.txt`, `bookly-backend/db.json`, `.jwt-secret`, `uploads/`, `documents/` GitHub'a gitmez ve kimseyle paylaşılmaz. Anahtarları koda yazma.
+5. **Gizli dosyalar.** `.env`, `yerel-anahtarlar.txt`, `bookly-backend/db.json`, `.jwt-secret`, `uploads/`, `documents/` GitHub'a gitmez ve kimseyle paylaşılmaz. `ekip-anahtarlari.txt` gizli depoda durur ama içeriği de paylaşılmaz. Anahtarları koda yazma.
 6. **KVKK.** Yeni bir kişisel veri topluyorsan `app/legal/privacy.tsx` metnine ekle. İşletme belgeleri herkese açık klasöre konmaz.
 7. **Expo Router.** Rota dosyaları yalnızca varsayılan bileşeni dışa aktarır. Yeni sayfayı `app/_layout.tsx` içindeki `Stack`'e ekle.
 8. **Odak kaybı.** Bir bileşenin içinde başka bir bileşen tanımlayıp içine `TextInput` koyma (her tuşta yeniden oluşur, odak kaybolur). Ya dışarıda tanımla ya da fonksiyon olarak çağır: `{Bolum({ title, children })}`.
 9. **Görünüm.** Koyu/açık tema için `useTheme().isDark` ile sınıf seç. Renkler `tailwind.config.js`'te: `ink-*` (sıcak gri), `brand-*` (kiremit, ana renk `#C2410C`).
+
+## Git ile çalışma
+
+- `main` dalına doğrudan commit atma. Her iş için yeni bir dal aç (ör. `ayse/yorum-filtresi`), bitince Pull Request aç; Hasan inceleyip birleştirir. Ayrıntılar `README.md` > "Değişiklik yapıp göndermek".
+- Commit mesajları Türkçe ve kısa olsun: ne değişti (ör. "Yorumlara puan filtresi eklendi").
+- `ekip-anahtarlari.txt` ekip için Google anahtarlarını taşır; depo gizli kaldığı sürece orada durur. İçeriğini başka yere kopyalama, değiştirme.
 
 ## Hazır hesaplar
 
