@@ -128,7 +128,7 @@ for (const p of seo.categoryPages(businesses)) {
       title: copy.title,
       description: copy.description,
       h1: copy.h1,
-      body: list(items.map((b) => `${link(`/business/${b.id}`, b.name)} – ${esc(b.location)}, ${b.rating.toFixed(1)} puan (${b.reviewCount} değerlendirme)`)),
+      body: list(items.map((b) => `${link(`/business/${b.id}`, b.name)} – ${esc(b.location)}, ${b.reviewCount ? `${b.rating.toFixed(1)} puan (${b.reviewCount} değerlendirme)` : 'yeni işletme'}`)),
       ld: [
         {
           '@context': 'https://schema.org',

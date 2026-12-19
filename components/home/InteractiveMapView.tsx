@@ -313,7 +313,7 @@ export function InteractiveMapView({ businesses }: InteractiveMapViewProps) {
                 >
                   <Ionicons name="star" size={11} color="#F59E0B" />
                   <Text className={`text-[11px] font-bold ml-1 ${isDark ? 'text-amber-300' : 'text-amber-900'}`}>
-                    {selectedBusiness.rating.toFixed(1)} ({selectedBusiness.reviewCount})
+                    {selectedBusiness.reviewCount ? `${selectedBusiness.rating.toFixed(1)} (${selectedBusiness.reviewCount})` : 'Yeni'}
                   </Text>
                 </View>
                 <View
@@ -322,7 +322,7 @@ export function InteractiveMapView({ businesses }: InteractiveMapViewProps) {
                   }`}
                 >
                   <Text className={`text-[10px] font-bold ${isDark ? 'text-brand-300' : 'text-brand-700'}`}>
-                    {selectedBusiness.reviewCount} değerlendirme
+                    {selectedBusiness.reviewCount ? `${selectedBusiness.reviewCount} değerlendirme` : 'Henüz değerlendirme yok'}
                   </Text>
                 </View>
               </View>

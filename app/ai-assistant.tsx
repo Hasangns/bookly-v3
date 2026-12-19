@@ -144,10 +144,10 @@ export default function AIAssistantScreen() {
                             </Text>
                             <View className="flex-row items-center mt-1 gap-2">
                               <Text className={`text-[10px] font-bold ${isDark ? 'text-amber-400' : 'text-amber-600'}`}>
-                                ★ {b.rating.toFixed(1)}
+                                ★ {b.reviewCount ? b.rating.toFixed(1) : 'Yeni'}
                               </Text>
                               <Text className={`text-[10px] ${isDark ? 'text-ink-400' : 'text-ink-500'}`}>
-                                {b.reviewCount} değerlendirme
+                                {b.reviewCount ? `${b.reviewCount} değerlendirme` : ''}
                               </Text>
                             </View>
                             <View className="flex-row gap-2 mt-2">

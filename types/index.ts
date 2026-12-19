@@ -109,7 +109,8 @@ export interface BusinessService {
 export interface ReviewItem {
   id: string;
   userName: string;
-  source: 'google_maps' | 'bookly_internal';
+  /** sample: siteyle gelen örnek yorum (gerçek müşteri yorumu değil) */
+  source: 'google_maps' | 'bookly_internal' | 'sample';
   rating: number;
   date: string;
   comment: string;

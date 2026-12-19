@@ -221,8 +221,14 @@ export default function BusinessDetailScreen() {
           <View className="flex-row flex-wrap items-center mt-2.5" style={{ columnGap: 12, rowGap: 4 }}>
             <View className="flex-row items-center">
               <Ionicons name="star" size={15} color="#F59E0B" />
-              <Text className={`text-[15px] font-semibold ml-1 ${strong}`}>{business.rating.toFixed(1)}</Text>
-              <Text className={`text-[15px] ml-1 ${muted}`}>({business.reviewCount} değerlendirme)</Text>
+              {business.reviewCount ? (
+                <>
+                  <Text className={`text-[15px] font-semibold ml-1 ${strong}`}>{business.rating.toFixed(1)}</Text>
+                  <Text className={`text-[15px] ml-1 ${muted}`}>({business.reviewCount} değerlendirme)</Text>
+                </>
+              ) : (
+                <Text className={`text-[15px] ml-1 ${muted}`}>Henüz değerlendirme yok</Text>
+              )}
             </View>
             <Text className={`text-[15px] ${muted}`}>·</Text>
             <Text className={`text-[15px] ${body}`}>
@@ -362,7 +368,7 @@ export default function BusinessDetailScreen() {
               </View>
               <Text className={`text-sm leading-6 mt-1.5 ${body}`}>{rev.comment}</Text>
               <Text className={`text-xs mt-2 ${muted}`}>
-                {rev.date} · {rev.source === 'google_maps' ? 'Google Haritalar' : 'Bookly müşterisi'}
+                {rev.date} · {rev.source === 'google_maps' ? 'Google Haritalar' : rev.source === 'sample' ? 'Örnek değerlendirme' : 'Bookly müşterisi'}
               </Text>
             </View>
           ))}
@@ -434,7 +440,7 @@ export default function BusinessDetailScreen() {
             <CoverImage uri={b.imageUrl} categoryId={b.categoryId} className="h-14 w-14 rounded-lg" iconSize={20} />
             <View className="flex-1 ml-3">
               <Text className={`text-[15px] font-semibold ${strong}`} numberOfLines={1}>{b.name}</Text>
-              <Text className={`text-[13px] ${muted}`} numberOfLines={1}>{businessDistrict(b)} · ★ {b.rating.toFixed(1)} ({b.reviewCount})</Text>
+              <Text className={`text-[13px] ${muted}`} numberOfLines={1}>{businessDistrict(b)} · {b.reviewCount ? `★ ${b.rating.toFixed(1)} (${b.reviewCount})` : 'Yeni'}</Text>
             </View>
             <Ionicons name="chevron-forward" size={16} color="#8C8276" />
           </Pressable>

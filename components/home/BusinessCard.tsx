@@ -67,9 +67,11 @@ export function BusinessCard({ business, onPress }: BusinessCardProps) {
             <View className="flex-row items-center">
               <Ionicons name="star" size={13} color="#F59E0B" />
               <Text className={`text-[13px] font-semibold ml-1 tabular-nums ${isDark ? 'text-ink-100' : 'text-ink-900'}`}>
-                {business.rating.toFixed(1)}
+                {business.reviewCount ? business.rating.toFixed(1) : 'Yeni'}
               </Text>
-              <Text className={`text-[13px] ml-1 ${isDark ? 'text-ink-400' : 'text-ink-500'}`}>({business.reviewCount})</Text>
+              {business.reviewCount ? (
+                <Text className={`text-[13px] ml-1 ${isDark ? 'text-ink-400' : 'text-ink-500'}`}>({business.reviewCount})</Text>
+              ) : null}
             </View>
             {slot ? (
               <View className="flex-row items-center">

@@ -4627,7 +4627,16 @@ const rawBusinesses: Business[] = [
 /** Eski kapak adresleri: daha önce kaydedilmiş verideki fotoğrafları yenileriyle değiştirmek için */
 export const originalCovers: Record<string, string> = Object.fromEntries(rawBusinesses.map((b) => [b.id, b.imageUrl]));
 /** Elle yazılmış 160 örnek + 81 ile yayılan üretilmiş işletmeler */
-export const businesses: Business[] = withPhotos([...rawBusinesses, ...generateBusinesses()]);
+// Sayı ve puan yalnızca gerçekten gösterilen yorumlardan hesaplanır; elle yazılan yorumlar "örnek" olarak işaretlenir.
+// Böylece kartta "324 değerlendirme" yazıp sayfada 1 yorum göstermek gibi tutarsız (ve yanıltıcı) bir durum olmaz.
+function honestReviews(b: Business): Business {
+  const reviews = (b.reviews || []).map((r) => (r.source === 'google_maps' ? r : { ...r, source: 'sample' as const }));
+  const count = reviews.length;
+  const rating = count ? Math.round((reviews.reduce((t, r) => t + r.rating, 0) / count) * 10) / 10 : 0;
+  return { ...b, reviews, reviewCount: count, rating };
+}
+
+export const businesses: Business[] = withPhotos([...rawBusinesses, ...generateBusinesses()]).map(honestReviews);
 
 export const initialChatMessages = [
 

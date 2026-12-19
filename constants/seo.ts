@@ -207,7 +207,7 @@ export function businessPageCopy(b: Business) {
   const minPrice = b.services?.length ? Math.min(...b.services.map((s) => s.price)) : null;
   const description = [
     `${b.name}: ${district}, ${city} bölgesinde ${cat.toLocaleLowerCase('tr-TR')}.`,
-    `${b.rating.toFixed(1)} puan (${b.reviewCount} değerlendirme).`,
+    b.reviewCount ? `${b.rating.toFixed(1)} puan (${b.reviewCount} değerlendirme).` : '',
     minPrice ? `Hizmetler ${minPrice.toLocaleString('tr-TR')} TL'den başlıyor.` : '',
     'Boş saatleri gör ve online randevu al.',
   ]
@@ -257,7 +257,8 @@ export function businessJsonLd(b: Business) {
     geo: b.coordinates
       ? { '@type': 'GeoCoordinates', latitude: b.coordinates.lat, longitude: b.coordinates.lng }
       : undefined,
-    aggregateRating: b.reviewCount
+    // Örnek yorumlar arama motorlarına puan olarak bildirilmez; yalnızca gerçek müşteri yorumları sayılır
+    aggregateRating: (b.reviews || []).some((r) => r.source !== 'sample')
       ? { '@type': 'AggregateRating', ratingValue: b.rating, reviewCount: b.reviewCount, bestRating: 5, worstRating: 1 }
       : undefined,
     openingHours: hours ? undefined : b.workingHours,
