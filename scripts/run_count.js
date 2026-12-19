@@ -1,0 +1,1 @@
+const fs = require(" fs\); const c = fs.readFileSync(\data/mock.ts\, \utf8\); const matches = c.match(/categoryId:\s*[\x27\x22]([^\x27\x22]+)[\x27\x22]/g) || []; console.log(\Found categories:\, matches.length);

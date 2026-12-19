@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Bookly — web tipografisi.
+ * @font-face tanımları utils/brandFonts.web.ts içinde (paketlenmiş woff2 dosyalarıyla) eklenir.
+ * React Native Web her metni dir="auto" taşıyan bir öğe olarak çizer; gövde yazı tipini buradan veriyoruz.
+ * İkon yazı tipleri satır içi style ile geldiği için bu kuraldan etkilenmez.
+ */
+html, body { font-family: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body [dir] { font-family: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body [dir].font-display, body .font-display [dir] {
+  font-family: "Bricolage Grotesque", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+.tabular-nums, .tabular-nums [dir] { font-variant-numeric: tabular-nums; }
+
+::selection { background: #C2410C; color: #fff; }
+
+/* Klavye odağı görünür olsun */
+:focus-visible { outline: 2px solid #C2410C; outline-offset: 2px; }
+input:focus-visible, textarea:focus-visible { outline: none; }
+
+/* "Hareketi azalt" sistem ayarına uy */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Web'de etkileşimli yüzeylerde yumuşak durum geçişleri */
+[role="button"], [role="link"], a { transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .2s ease, transform .2s ease; }
+.lift:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(23,19,15,0.10); }
