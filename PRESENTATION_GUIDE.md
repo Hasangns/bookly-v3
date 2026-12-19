@@ -8,6 +8,9 @@
 2. Tarayıcıda iki pencere hazırlayın: normal pencerede bir müşteri hesabı, **gizli pencerede** `selinkuafor@bookly.app` (şifresi README'de). Böylece iki rol arasında çıkış yapmadan geçersiniz.
 3. Müşteri hesabıyla Selin Kuaför'den bir randevu alıp işletmeye bir mesaj yazın; gösterimde panelde hazır görünsün.
 4. Sınıfta internet zayıfsa işletme fotoğrafları gelmez, kartlarda kategori ikonu görünür. Site yine çalışır.
+5. Çerez bandında **"Haritaya da izin ver"** seç. Seçmezsen Google haritası ve "Bookly'de olmayan işletmeler" listesi gelmez (bu bilinçli: KVKK gereği Google ancak izinle yüklenir).
+6. Tarayıcıyı **tam ekran** aç (F11). 1024 pikselden dar pencerede site mobil düzene geçer; o düzende de "Soru sor" düğmesi başlığın altında durur ama ekran daha kalabalık görünür.
+7. Prova sırasında bildirimler okunduysa, sunumdan hemen önce müşteri hesabıyla yeni bir mesaj atıp işletme hesabıyla cevaplayın; böylece zil üzerinde sayı görünür.
 
 ---
 
@@ -15,7 +18,7 @@
 
 ### 1. dakika: Problem ve keşif
 **Söylenecek:** *"Yerel işletmelerde randevu hâlâ telefonla alınıyor: saat çakışıyor, mesai dışında ulaşılamıyor, hangi yoruma güveneceğini bilmiyorsun. Bookly 81 ilde işletmeleri tek yerde topluyor."*
-**Ekranda:** Ana sayfa → bir kategori (ör. Ankara kuaför) → "Bookly'de olmayan işletmeler" bölümü (Google Haritalar'dan canlı gelir).
+**Ekranda:** Ana sayfadaki arama kutusuna **"Çankaya kuaför"** yaz (kelimeler hangi sırayla, Türkçe karakterli ya da karaktersiz yazılırsa yazılsın bulur) ya da sayfanın altındaki **Kuaför · Çankaya** bağlantısına tıkla → "Bookly'de olmayan işletmeler" bölümü (Google Haritalar'dan canlı gelir).
 
 ### 2. dakika: Randevu
 **Söylenecek:** *"Saatler işletmenin çalışma saatinden üretiliyor; dolu saatleri sunucu söylüyor ama kimin aldığını söylemiyor. Randevu önce sunucuya yazılıyor; aynı saate ikinci istek 409 hatası alıyor. Ödeme işletmede yapılıyor."*
@@ -51,6 +54,9 @@
 ---
 
 ## Olası sorular ve cevaplar
+
+**"11:00'e 1 saatlik randevu varken biri 10:30'a 45 dakikalık hizmet alabilir mi?"**
+> Hayır. Her randevu hizmet süresiyle birlikte kaydediliyor ve işletmenin takvimi o süre boyunca dolu sayılıyor. Saat listesi seçilen hizmetin süresine göre hesaplanıyor; 10:30'da başlayan 45 dakikalık hizmet 11:15'e uzandığı için listede çıkmıyor. Sunucu da aynı kontrolü ayrıca yapıp üst üste binen randevuyu 409 ile reddediyor (testi var). Şu an işletme aynı anda tek randevu alıyor; uzman başına ayrı takvim sonraki adım.
 
 **"İki kişi aynı saate aynı anda basarsa ne olur?"**
 > `POST /api/appointments` kaydetmeden önce aynı işletme, tarih ve saatte iptal edilmemiş randevu var mı diye bakıyor. Varsa `409 Conflict` dönüyor ve ekranda "saat doldu" yazıyor. Node.js tek iş parçacıklı ve kontrol ile yazma arasında bekleme yok, bu yüzden tek sunucuda yarış durumu oluşmuyor. Birden fazla sunucuya geçersek veritabanında benzersizlik kısıtı gerekir.

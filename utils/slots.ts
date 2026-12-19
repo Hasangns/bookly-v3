@@ -59,9 +59,24 @@ export type DaySlots = { date: string; open: boolean; slots: string[] };
  * Önümüzdeki `days` gün için randevu saatleri: çalışma saatleri içinde 30 dakikada bir, hizmet süresi kapanıştan taşmayacak şekilde.
  * Bugünün geçmiş (ve 30 dakikadan yakın) saatleri ile dolu saatler çıkarılır.
  */
-export function buildSlots(label: string | undefined, durationMinutes: number, busy: { date: string; timeSlot: string }[], days = 14, now = new Date()): DaySlots[] {
+export type Busy = { date: string; timeSlot: string; durationMinutes?: number };
+
+const toMin = (t: string) => {
+  const [h, m] = t.split(':').map(Number);
+  return h * 60 + (m || 0);
+};
+
+export function buildSlots(label: string | undefined, durationMinutes: number, busy: Busy[], days = 14, now = new Date()): DaySlots[] {
   const h = parseHours(label);
-  const taken = new Set(busy.map((b) => `${b.date} ${b.timeSlot}`));
+  // Gün gün dolu aralıklar [başlangıç, bitiş), dakika cinsinden
+  const taken = new Map<string, [number, number][]>();
+  for (const b of busy) {
+    const s = toMin(b.timeSlot);
+    const list = taken.get(b.date) || [];
+    list.push([s, s + (b.durationMinutes && b.durationMinutes > 0 ? b.durationMinutes : 30)]);
+    taken.set(b.date, list);
+  }
+  const need = Math.max(5, durationMinutes || 30);
   const minStart = now.getHours() * 60 + now.getMinutes() + 30;
   const lastStart = h.close - Math.max(30, Math.min(durationMinutes || 30, 240));
   const out: DaySlots[] = [];
@@ -76,8 +91,9 @@ export function buildSlots(label: string | undefined, durationMinutes: number, b
     const slots: string[] = [];
     for (let m = Math.ceil(h.open / 30) * 30; m <= lastStart; m += 30) {
       if (i === 0 && m < minStart) continue;
-      const t = hhmm(m);
-      if (!taken.has(`${date} ${t}`)) slots.push(t);
+      // Seçilen hizmet [m, m + süre) aralığını kaplar; dolu bir aralıkla kesişiyorsa o saat gösterilmez
+      const clash = (taken.get(date) || []).some(([s, e]) => s < m + need && m < e);
+      if (!clash) slots.push(hhmm(m));
     }
     out.push({ date, open: true, slots });
   }

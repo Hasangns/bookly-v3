@@ -31,7 +31,7 @@ Her değişiklikten sonra ikisini de çalıştır, hata kalmasın:
 
 ```
 npx tsc --noEmit                            # tür kontrolü (kök klasörde)
-cd bookly-backend && npm test               # 22 sunucu testi
+cd bookly-backend && npm test               # 23 sunucu testi
 ```
 
 ## Nerede ne var

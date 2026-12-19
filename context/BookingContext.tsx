@@ -405,6 +405,7 @@ interface BookingContextType {
     timeSlot: string;
     staffMemberName?: string;
     personCount?: number;
+    durationMinutes?: number;
   }) => Promise<{ ok: boolean; message: string; appointmentId?: string; needLogin?: boolean }>;
   completeAppointment: (id: string) => void;
   confirmAppointment: (id: string) => void;
@@ -1070,6 +1071,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
     timeSlot: string;
     staffMemberName?: string;
     personCount?: number;
+    durationMinutes?: number;
   }): Promise<{ ok: boolean; message: string; appointmentId?: string; needLogin?: boolean }> => {
     if (!user.isLoggedIn) return { ok: false, needLogin: true, message: 'Randevu almak için giriş yap.' };
     if (p.business.isOpenForBooking === false) return { ok: false, message: 'Bu işletme şu an yeni randevu almıyor.' };
@@ -1086,6 +1088,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
       paymentMethod: 'pay_at_door',
       staffMemberName: p.staffMemberName,
       personCount: count,
+      durationMinutes: p.durationMinutes || 30,
     };
     try {
       const res = await api<{ appointment: Appointment }>('/api/appointments', { method: 'POST', body });

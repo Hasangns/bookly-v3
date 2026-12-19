@@ -3,7 +3,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { useTheme } from '@/context/ThemeContext';
 import { api } from '@/utils/api';
-import { buildSlots } from '@/utils/slots';
+import { buildSlots, type Busy } from '@/utils/slots';
 
 type Props = {
   businessId: string;
@@ -19,17 +19,17 @@ type Props = {
 /** Önümüzdeki iki hafta için gün ve saat seçimi. Dolu saatler sunucudan gelir ve seçilemez. */
 export function SlotPicker({ businessId, workingHours, durationMinutes, date, time, onChange, ignore }: Props) {
   const { isDark } = useTheme();
-  const [busy, setBusy] = useState<{ date: string; timeSlot: string }[]>([]);
+  const [busy, setBusy] = useState<Busy[]>([]);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     let alive = true;
-    api<{ busy: { date: string; timeSlot: string }[] }>(`/api/businesses/${businessId}/busy`, { auth: false })
+    api<{ busy: Busy[] }>(`/api/businesses/${businessId}/busy`, { auth: false })
       .then((r) => alive && setBusy(r.busy))
       .catch(() => {})
       .finally(() => alive && setLoaded(true));
     const t = setInterval(() => {
-      api<{ busy: { date: string; timeSlot: string }[] }>(`/api/businesses/${businessId}/busy`, { auth: false })
+      api<{ busy: Busy[] }>(`/api/businesses/${businessId}/busy`, { auth: false })
         .then((r) => alive && setBusy(r.busy))
         .catch(() => {});
     }, 30_000);

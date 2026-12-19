@@ -322,3 +322,17 @@ test('çok sayıda hatalı girişten sonra hesap 15 dakika kilitlenir', async ()
   const r = await call('POST', '/api/auth/login', { body: { email: 'kilit.test@example.com', password: '123456' } });
   assert.equal(r.status, 429);
 });
+
+test('hizmet süresi boyunca saat dolu sayılır: üst üste binen randevu reddedilir', async () => {
+  const token = await register('sure.test@example.com');
+  const base10 = inHours(96);
+  const d = base10.date;
+  const mk = (timeSlot, durationMinutes) => call('POST', '/api/appointments', { token, body: { businessId: '13', businessName: 'X', serviceName: 'Y', price: 100, date: d, timeSlot, durationMinutes } });
+  assert.equal((await mk('11:00', 60)).status, 201);
+  assert.equal((await mk('10:30', 45)).status, 409); // 10:30–11:15, 11:00 ile çakışır
+  assert.equal((await mk('11:30', 30)).status, 409); // 11:00–12:00 içinde
+  assert.equal((await mk('10:00', 60)).status, 201); // 10:00–11:00, tam sınırda biter
+  assert.equal((await mk('12:00', 30)).status, 201);
+  const busy = await call('GET', '/api/businesses/13/busy');
+  assert.ok(busy.data.busy.some((b) => b.timeSlot === '11:00' && b.durationMinutes === 60));
+});

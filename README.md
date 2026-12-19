@@ -140,7 +140,7 @@ Site açılır ve işletmeler gezilebilir; üstte "sunucuya ulaşılamıyor" şe
 | Modül | Nasıl çalışıyor |
 |---|---|
 | **Kimlik doğrulama** | Backend'de bcrypt ile şifrelenmiş parola, 7 günlük JWT. Kayıtta rol kısıtlı: kimse kendini admin olarak kaydedemez. |
-| **Randevu motoru** | Saatler işletmenin çalışma saatlerinden 14 gün için üretilir (`utils/slots.ts`); dolu saatler sunucudan gelir (`/api/businesses/:id/busy`, kimin aldığı söylenmez). Randevu önce sunucuya yazılır; aynı saate ikinci istek `409` alır. Ödeme işletmede yapılır. |
+| **Randevu motoru** | Saatler işletmenin çalışma saatlerinden 14 gün için üretilir (`utils/slots.ts`); dolu saatler sunucudan gelir (`/api/businesses/:id/busy`, kimin aldığı söylenmez). Her randevu hizmet süresiyle kaydedilir ve işletmenin takvimi o süre boyunca dolu sayılır; üst üste binen istek `409` alır. Randevu önce sunucuya yazılır. Ödeme işletmede yapılır. |
 | **İptal politikası** | Müşteri randevuyu başlangıcından en az 2 saat önceye kadar iptal edebilir veya erteleyebilir. Kural hem arayüzde hem sunucuda uygulanır; işletme sahibi ve admin bu sınıra tabi değildir. |
 | **Yetkilendirme** | Bir randevuyu yalnızca sahibi, ilgili işletmenin sahibi ya da admin görebilir, erteleyebilir veya iptal edebilir. |
 | **Asistan (AI)** | Anahtar varsa: kullanıcının cümlesi ve onaylı işletme kataloğu Claude'a gönderilir. Model yalnızca katalogdaki işletmeleri önerebilir, uydurma kimlikler sunucuda elenir. Anahtar yoksa: kategori anahtar kelimeleri, semt, bütçe ("600 TL altı") ve puana göre skorlayan kural tabanlı eşleştirici. |
@@ -231,14 +231,14 @@ bookly-v3/
 
 ## Testler
 
-Sunucu için 22 otomatik test vardır (ek paket gerekmez, Node'un kendi test aracı):
+Sunucu için 23 otomatik test vardır (ek paket gerekmez, Node'un kendi test aracı):
 
 ```powershell
 cd bookly-backend
 npm test
 ```
 
-Kapsananlar: Google token doğrulaması, admin olarak kayıt olunamaması, yanlış şifre, çakışan randevu (409), başkasının randevusuna dokunamama, 2 saat kuralı, işletme sahibinin yalnızca kendi işletmesini düzenlemesi, yorumun yalnızca geçmiş randevuya bir kez yazılması, e-postayla yönetici yapma ve davet, belgelerin gizliliği, mesajlaşma yetkileri, bildirimler, şifre değiştirme ve geçici şifre, hatalı giriş sınırı, hesap silme.
+Kapsananlar: Google token doğrulaması, admin olarak kayıt olunamaması, yanlış şifre, çakışan ve süresi üst üste binen randevu (409), başkasının randevusuna dokunamama, 2 saat kuralı, işletme sahibinin yalnızca kendi işletmesini düzenlemesi, yorumun yalnızca geçmiş randevuya bir kez yazılması, e-postayla yönetici yapma ve davet, belgelerin gizliliği, mesajlaşma yetkileri, bildirimler, şifre değiştirme ve geçici şifre, hatalı giriş sınırı, hesap silme.
 
 ## Uzaktan paylaşım
 

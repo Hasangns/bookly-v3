@@ -211,6 +211,8 @@ export interface Appointment {
   staffMemberName?: string;
   personCount?: number;
   addedToCalendar?: boolean;
+  /** Hizmet süresi (dakika); bu süre boyunca işletmenin takvimi dolu sayılır */
+  durationMinutes?: number;
   /** Yalnızca işletme sahibi ve yöneticiye gelir */
   customerName?: string;
   customerPhone?: string;

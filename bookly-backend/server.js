@@ -365,6 +365,25 @@ const FREE_CHANGE_MS = 2 * 60 * 60 * 1000;
 function startsAt(apt) {
   return new Date(`${apt.date}T${apt.timeSlot || '00:00'}:00`);
 }
+/** Hizmet süresi (dakika). Eski kayıtlarda yoksa 30 dakika sayılır. */
+function durationOf(apt) {
+  const d = Number(apt.durationMinutes);
+  return Number.isFinite(d) && d > 0 ? Math.min(d, 480) : 30;
+}
+/**
+ * Çakışma: aynı işletmede, iptal edilmemiş bir randevunun süresiyle üst üste binmek.
+ * Bir işletme aynı anda tek randevu alır (ör. 11:00'deki 60 dakikalık randevu 11:00–12:00'ı doldurur;
+ * 10:30'da başlayan 45 dakikalık hizmet de 11:15'e uzandığı için çakışır).
+ */
+function overlaps(db, businessId, date, timeSlot, durationMinutes, exceptId) {
+  const start = startsAt({ date, timeSlot }).getTime();
+  const end = start + durationMinutes * 60000;
+  return db.appointments.some((a) => {
+    if (a.businessId !== businessId || a.status === 'cancelled' || a.id === exceptId || a.date !== date) return false;
+    const s = startsAt(a).getTime();
+    return s < end && start < s + durationOf(a) * 60000;
+  });
+}
 function tooLateForCustomer(auth, apt) {
   if (auth.role === 'admin' || auth.role === 'business_owner') return false;
   return startsAt(apt).getTime() - Date.now() < FREE_CHANGE_MS;
@@ -607,7 +626,7 @@ app.get('/api/businesses/:id/busy', (req, res) => {
   res.json({
     busy: db.appointments
       .filter((a) => a.businessId === req.params.id && a.status !== 'cancelled' && startsAt(a).getTime() > now - 864e5)
-      .map((a) => ({ date: a.date, timeSlot: a.timeSlot })),
+      .map((a) => ({ date: a.date, timeSlot: a.timeSlot, durationMinutes: durationOf(a) })),
   });
 });
 
@@ -640,17 +659,16 @@ app.post('/api/appointments', requireAuth, (req, res) => {
     personCount = 1,
     couponCode,
     discountAmount = 0,
+    durationMinutes,
   } = req.body || {};
 
   if (!businessId || !serviceName || !date || !timeSlot || typeof price !== 'number') {
     return res.status(400).json({ error: 'Randevu bilgileri eksik.' });
   }
 
+  const duration = durationOf({ durationMinutes });
   const db = readDb();
-  const isConflict = db.appointments.some(
-    (a) => a.businessId === businessId && a.date === date && a.timeSlot === timeSlot && a.status !== 'cancelled'
-  );
-  if (isConflict) {
+  if (overlaps(db, businessId, date, timeSlot, duration)) {
     return res.status(409).json({ error: 'Bu saat dilimi az önce doldu. Lütfen başka bir saat seçiniz.' });
   }
 
@@ -664,6 +682,7 @@ app.post('/api/appointments', requireAuth, (req, res) => {
     price: Math.max(0, price),
     date,
     timeSlot,
+    durationMinutes: duration,
     status: 'confirmed',
     paymentMethod,
     staffMemberName: staffMemberName || 'İlk Müsait Uzman',
@@ -691,10 +710,8 @@ app.put('/api/appointments/:id/reschedule', requireAuth, (req, res) => {
     return res.status(409).json({ error: 'Randevuya 2 saatten az kaldığı için uygulamadan ertelenemez. Lütfen işletmeyle iletişime geçin.' });
   }
 
-  const isConflict = db.appointments.some(
-    (a) => a.id !== apt.id && a.businessId === apt.businessId && a.date === date && a.timeSlot === timeSlot && a.status !== 'cancelled'
-  );
-  if (isConflict) return res.status(409).json({ error: 'Seçtiğiniz yeni saat dilimi az önce doldu.' });
+  if (!date || !timeSlot) return res.status(400).json({ error: 'Yeni tarih ve saat gerekli.' });
+  if (overlaps(db, apt.businessId, date, timeSlot, durationOf(apt), apt.id)) return res.status(409).json({ error: 'Seçtiğiniz yeni saat dilimi az önce doldu.' });
 
   apt.date = date;
   apt.timeSlot = timeSlot;

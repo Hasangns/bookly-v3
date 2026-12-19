@@ -79,6 +79,7 @@ export default function BookingPage() {
       timeSlot: time,
       staffMemberName: staff === ANY_STAFF ? undefined : staff,
       personCount: group ? people : 1,
+      durationMinutes: service.durationMinutes || 30,
     });
     setSubmitting(false);
     if (!res.ok) {

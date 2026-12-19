@@ -580,6 +580,16 @@ export default function BusinessDetailScreen() {
               <Text className={`text-[13px] flex-1 ${body}`}>{stripEmoji(promo)}</Text>
             </View>
           ) : null}
+          <View className="flex-row mt-5" style={{ gap: 8 }}>
+            <View className="flex-1">
+              <Button label="Soru sor" icon="chatbubble-outline" variant="outline" full onPress={() => router.push(`/chat/${business.id}` as any)} />
+            </View>
+            {tel ? (
+              <View className="flex-1">
+                <Button label="Ara" icon="call-outline" variant="outline" full onPress={() => Linking.openURL(tel)} role="link" />
+              </View>
+            ) : null}
+          </View>
           {ordered(false)}
           <View className="mt-10">
             <ContactCard business={business} />

@@ -32,16 +32,31 @@ import { firstOpenSlot } from '@/utils/slots';
 const PAGE = 12;
 const POPULAR = popularSearches(5);
 
-function norm(text: string) {
-  return text.toLocaleLowerCase('tr-TR');
+/** Türkçe karakterleri sadeleştirir: "Kuaför" ile "kuafor", "Çankaya" ile "cankaya" aynı sayılır. */
+function fold(text: string) {
+  return text
+    .toLocaleLowerCase('tr-TR')
+    .replace(/ı/g, 'i')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
 }
 
+/** Aramada anlam taşımayan kelimeler */
+const STOP = new Set(['ve', 'de', 'da', 'icin', 'en', 'iyi', 'yakin', 'yakinimda', 'yakinda', 'randevu', 'randevusu', 'fiyat', 'ucuz']);
+
+/**
+ * Sorgudaki her kelime işletmenin adında, ilinde, ilçesinde, kategorisinde ya da hizmetlerinde geçmeli.
+ * Böylece "Ankara kuaför", "kuaför Çankaya" ya da "cankaya kuafor" aynı sonuçları verir.
+ * Türkçe ekler için kelimenin son iki harfi atılarak da denenir ("Ankara'da" → "ankara", "kuaförü" → "kuafor").
+ */
 function matches(b: Business, query: string) {
-  const q = norm(query.trim());
-  if (!q) return true;
-  return [b.name, b.location, categoryName(b.categoryId), b.aiSummary, ...(b.services || []).map((s) => s.name)].some((v) =>
-    norm(v || '').includes(q)
-  );
+  const words = fold(query)
+    .replace(/['’]\S*/g, '')
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length > 1 && !STOP.has(w));
+  if (!words.length) return true;
+  const hay = fold([b.name, b.location, b.address, categoryName(b.categoryId), ...(b.services || []).map((s) => s.name)].join(' '));
+  return words.every((w) => hay.includes(w) || (w.length >= 5 && hay.includes(w.slice(0, -2))));
 }
 
 /** Şehir seçici: kahraman alanındaki arama kutusunun sağ tarafı (81 il: aranabilir, kaydırılabilir liste) */
