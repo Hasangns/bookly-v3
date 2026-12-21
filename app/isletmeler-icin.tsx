@@ -7,20 +7,21 @@ import { PageShell } from '@/components/site/PageShell';
 import { Button } from '@/components/ui/Button';
 import { useTheme } from '@/context/ThemeContext';
 import { useResponsive } from '@/hooks/useResponsive';
+import { tt } from '@/utils/i18n';
 
 const FEATURES: { icon: keyof typeof Ionicons.glyphMap; title: string; text: string }[] = [
-  { icon: 'calendar-outline', title: 'Tek takvim', text: 'Bookly ve telefonla gelen randevuları aynı takvimde gör. Gününü saat saat planla.' },
-  { icon: 'shield-checkmark-outline', title: 'Çakışma yok', text: 'Bir saat dolduğu anda kapanır. Aynı saate iki müşteri yazılamaz.' },
-  { icon: 'notifications-outline', title: 'Daha az gelmeyen müşteri', text: 'Müşterine randevu öncesi hatırlatma gider; iptaller 2 saat öncesine kadar yapılır, boş kalan saat yeniden açılır.' },
-  { icon: 'chatbubbles-outline', title: 'Müşteri mesajları', text: 'Randevu öncesi soruları uygulama içinden yanıtla, telefonun gün boyu çalmasın.' },
-  { icon: 'stats-chart-outline', title: 'Doluluk ve gelir', text: 'Hangi gün ve saatlerin boş kaldığını gör, kampanyanı ona göre planla.' },
-  { icon: 'ribbon-outline', title: 'Doğrulanmış rozet', text: 'Belgelerin onaylandıktan sonra profilinde "Doğrulanmış işletme" rozeti görünür.' },
+  { icon: 'calendar-outline', title: tt("Tek takvim"), text: tt("Bookly ve telefonla gelen randevuları aynı takvimde gör. Gününü saat saat planla.") },
+  { icon: 'shield-checkmark-outline', title: tt("Çakışma yok"), text: tt("Bir saat dolduğu anda kapanır. Aynı saate iki müşteri yazılamaz.") },
+  { icon: 'notifications-outline', title: tt("Daha az gelmeyen müşteri"), text: tt("Müşterine randevu öncesi hatırlatma gider; iptaller 2 saat öncesine kadar yapılır, boş kalan saat yeniden açılır.") },
+  { icon: 'chatbubbles-outline', title: tt("Müşteri mesajları"), text: tt("Randevu öncesi soruları uygulama içinden yanıtla, telefonun gün boyu çalmasın.") },
+  { icon: 'stats-chart-outline', title: tt("Doluluk ve gelir"), text: tt("Hangi gün ve saatlerin boş kaldığını gör, kampanyanı ona göre planla.") },
+  { icon: 'ribbon-outline', title: tt("Doğrulanmış rozet"), text: tt("Belgelerin onaylandıktan sonra profilinde \"Doğrulanmış işletme\" rozeti görünür.") },
 ];
 
 const STEPS = [
-  { title: 'Hesabını aç', text: 'İşletme adını, adresini ve hizmetlerini gir. 10 dakika sürer.' },
-  { title: 'Belgelerini yükle', text: 'Vergi levhası ve adres belgesiyle işletmeni doğrularız.' },
-  { title: 'Yayına çık', text: 'Onaydan sonra profilin aramalarda görünür, randevular gelmeye başlar.' },
+  { title: tt("Hesabını aç"), text: tt("İşletme adını, adresini ve hizmetlerini gir. 10 dakika sürer.") },
+  { title: tt("Belgelerini yükle"), text: tt("Vergi levhası ve adres belgesiyle işletmeni doğrularız.") },
+  { title: tt("Yayına çık"), text: tt("Onaydan sonra profilin aramalarda görünür, randevular gelmeye başlar.") },
 ];
 
 export default function ForBusinessScreen() {
@@ -32,19 +33,19 @@ export default function ForBusinessScreen() {
 
   return (
     <PageShell
-      title="İşletmeler için"
+      title={tt("İşletmeler için")}
       width="wide"
-      heading="Boş saatlerini müşteriye dönüştür."
-      lead="Bookly'de işletme profilini aç; müşterilerin günün her saatinde randevu alsın, sen takvimini tek ekrandan yönet."
+      heading={tt("Boş saatlerini müşteriye dönüştür.")}
+      lead={tt("Bookly'de işletme profilini aç; müşterilerin günün her saatinde randevu alsın, sen takvimini tek ekrandan yönet.")}
     >
       <Seo
-        title="İşletmeler için online randevu sistemi"
-        description="Kuaför, berber, klinik, spa ve halı saha gibi işletmeler için online randevu sistemi: tek takvim, çakışma koruması, hatırlatmalar ve doluluk raporları."
+        title={tt("İşletmeler için online randevu sistemi")}
+        description={tt("Kuaför, berber, klinik, spa ve halı saha gibi işletmeler için online randevu sistemi: tek takvim, çakışma koruması, hatırlatmalar ve doluluk raporları.")}
         path="/isletmeler-icin"
       />
       <View className="flex-row flex-wrap mt-8" style={{ gap: 10 }}>
-        <Button label="İşletme hesabı aç" size="lg" iconRight="arrow-forward" onPress={register} />
-        <Button label="Sorularım var" size="lg" variant="outline" onPress={() => router.push('/iletisim' as any)} />
+        <Button label={tt("İşletme hesabı aç")} size="lg" iconRight="arrow-forward" onPress={register} />
+        <Button label={tt("Sorularım var")} size="lg" variant="outline" onPress={() => router.push('/iletisim' as any)} />
       </View>
 
       <View className={`mt-16 ${isDesktop ? 'flex-row flex-wrap -mx-3' : ''}`} style={isDesktop ? undefined : { gap: 28 }}>
@@ -63,7 +64,7 @@ export default function ForBusinessScreen() {
 
       <View className="mt-8">
         <Text accessibilityRole="header" aria-level={2} className={`font-display text-[28px] font-bold ${strong}`}>
-          Başvuru nasıl işler?
+          {tt("Başvuru nasıl işler?")}
         </Text>
         <View className={`mt-6 rounded-xl border ${isDark ? 'bg-ink-900 border-ink-800' : 'bg-white border-ink-200'}`}>
           {STEPS.map((s, i) => (
@@ -87,18 +88,17 @@ export default function ForBusinessScreen() {
       <View className={`mt-16 ${isDesktop ? 'flex-row items-start' : ''}`} style={{ gap: 40 }}>
         <View className={isDesktop ? 'flex-1' : ''}>
           <Text accessibilityRole="header" aria-level={2} className={`font-display text-[28px] font-bold ${strong}`}>
-            Ücretlendirme
+            {tt("Ücretlendirme")}
           </Text>
           <Text className={`text-base leading-7 mt-3 ${body}`} style={{ maxWidth: 480 }}>
-            Pilot dönemi boyunca Bookly işletmeler için ücretsizdir. Randevu başına komisyon almıyoruz; müşterin hizmetin ücretini doğrudan
-            sana öder.
+            {tt("Pilot dönemi boyunca Bookly işletmeler için ücretsizdir. Randevu başına komisyon almıyoruz; müşterin hizmetin ücretini doğrudan sana öder.")}
           </Text>
         </View>
         <View className={`rounded-xl border p-6 ${isDark ? 'bg-ink-900 border-ink-800' : 'bg-white border-ink-200'} ${isDesktop ? 'flex-1' : 'mt-6'}`}>
-          <Text className={`text-sm font-semibold ${body}`}>Pilot dönemi</Text>
+          <Text className={`text-sm font-semibold ${body}`}>{tt("Pilot dönemi")}</Text>
           <Text className={`font-display text-[40px] font-extrabold mt-1 ${strong}`}>0 ₺</Text>
           <View className="mt-4" style={{ gap: 10 }}>
-            {['Sınırsız randevu', 'Uzman ve hizmet yönetimi', 'Müşteri mesajları', 'Doluluk raporları'].map((t) => (
+            {[tt("Sınırsız randevu"), tt("Uzman ve hizmet yönetimi"), tt("Müşteri mesajları"), tt("Doluluk raporları")].map((t) => (
               <View key={t} className="flex-row items-center">
                 <Ionicons name="checkmark" size={18} color="#C2410C" />
                 <Text className={`text-[15px] ml-2.5 ${isDark ? 'text-ink-200' : 'text-ink-800'}`}>{t}</Text>
@@ -106,7 +106,7 @@ export default function ForBusinessScreen() {
             ))}
           </View>
           <View className="mt-6">
-            <Button label="İşletme hesabı aç" full onPress={register} />
+            <Button label={tt("İşletme hesabı aç")} full onPress={register} />
           </View>
         </View>
       </View>

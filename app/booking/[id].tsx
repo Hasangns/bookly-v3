@@ -13,9 +13,10 @@ import { useFeedback } from '@/context/FeedbackContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useResponsive } from '@/hooks/useResponsive';
 import { formatTurkishDate } from '@/utils/dates';
+import { hoursLabel, locale, tt } from '@/utils/i18n';
 
 const GROUP_CATEGORIES = ['restaurant', 'cafe', 'workshop', 'sports', 'tutoring'];
-const ANY_STAFF = 'Fark etmez';
+const ANY_STAFF = tt("Fark etmez");
 
 /** Randevu al: hizmet, uzman, gün ve saat seçilir; ödeme işletmede yapılır. */
 export default function BookingPage() {
@@ -42,10 +43,10 @@ export default function BookingPage() {
 
   if (!business) {
     return (
-      <PageShell title="Randevu" heading="İşletme bulunamadı" lead="Aradığın işletme kaldırılmış ya da adres hatalı olabilir.">
-        <Seo title="Randevu" noindex />
+      <PageShell title={tt("Randevu")} heading={tt("İşletme bulunamadı")} lead={tt("Aradığın işletme kaldırılmış ya da adres hatalı olabilir.")}>
+        <Seo title={tt("Randevu")} noindex />
         <View className="flex-row mt-8">
-          <Button label="İşletmeleri keşfet" variant="dark" onPress={() => router.replace('/' as any)} />
+          <Button label={tt("İşletmeleri keşfet")} variant="dark" onPress={() => router.replace('/' as any)} />
         </View>
       </PageShell>
     );
@@ -60,12 +61,12 @@ export default function BookingPage() {
     if (!service || !date || !time) return;
     if (!user.isLoggedIn) {
       showDialog({
-        title: 'Randevu için giriş yap',
-        message: 'Randevunu kaydedebilmemiz ve işletmenin sana ulaşabilmesi için bir hesap gerekiyor. Seçimlerin bu sayfada kalır.',
+        title: tt("Randevu için giriş yap"),
+        message: tt("Randevunu kaydedebilmemiz ve işletmenin sana ulaşabilmesi için bir hesap gerekiyor. Seçimlerin bu sayfada kalır."),
         buttons: [
-          { text: 'Vazgeç', style: 'cancel' },
-          { text: 'Hesap oluştur', onPress: () => router.push('/auth/modal?mode=register' as any) },
-          { text: 'Giriş yap', onPress: () => router.push('/auth/modal?mode=login' as any) },
+          { text: tt("Vazgeç"), style: 'cancel' },
+          { text: tt("Hesap oluştur"), onPress: () => router.push('/auth/modal?mode=register' as any) },
+          { text: tt("Giriş yap"), onPress: () => router.push('/auth/modal?mode=login' as any) },
         ],
       });
       return;
@@ -84,17 +85,17 @@ export default function BookingPage() {
     setSubmitting(false);
     if (!res.ok) {
       if (res.needLogin) return router.push('/auth/modal?mode=login' as any);
-      showToast('Randevu oluşturulamadı', res.message, 'error');
+      showToast(tt("Randevu oluşturulamadı"), res.message, 'error');
       if (/doldu/i.test(res.message)) setTime(null);
       return;
     }
     showDialog({
-      title: 'Randevun hazır',
-      message: `${business.name} · ${formatTurkishDate(date)} ${time} · ${service.name}. Ödemeyi işletmede yaparsın. Planın değişirse randevudan 2 saat öncesine kadar ücretsiz iptal edebilirsin.`,
+      title: tt("Randevun hazır"),
+      message: tt("{0} · {1} {2} · {3}. Ödemeyi işletmede yaparsın. Planın değişirse randevudan 2 saat öncesine kadar ücretsiz iptal edebilirsin.", business.name, formatTurkishDate(date), time, service.name),
       variant: 'success',
       buttons: [
-        { text: 'Randevu belgesi', onPress: () => router.replace(`/receipt/${res.appointmentId}` as any) },
-        { text: 'Randevularım', style: 'cancel', onPress: () => router.replace('/(tabs)/bookings') },
+        { text: tt("Randevu belgesi"), onPress: () => router.replace(`/receipt/${res.appointmentId}` as any) },
+        { text: tt("Randevularım"), style: 'cancel', onPress: () => router.replace('/(tabs)/bookings') },
       ],
     });
   };
@@ -121,11 +122,11 @@ export default function BookingPage() {
         <Text className={`text-[13px] mt-0.5 ${muted}`}>{business.address || business.location}</Text>
         <View className={`mt-4 pt-4 border-t ${line}`} style={{ gap: 10 }}>
           {[
-            ['Hizmet', service ? `${service.name}${service.durationMinutes ? ` · ${service.durationMinutes} dk` : ''}` : '–'],
-            ['Uzman', staff],
-            ['Tarih', date ? formatTurkishDate(date) : '–'],
-            ['Saat', time || 'Seçilmedi'],
-            ...(group ? [['Kişi', String(people)]] : []),
+            [tt("Hizmet"), service ? `${service.name}${service.durationMinutes ? tt(" · {0} dk", service.durationMinutes) : ''}` : '–'],
+            [tt("Uzman"), staff],
+            [tt("Tarih"), date ? formatTurkishDate(date) : '–'],
+            [tt("Saat"), time || tt("Seçilmedi")],
+            ...(group ? [[tt("Kişi"), String(people)]] : []),
           ].map(([k, v]) => (
             <View key={k} className="flex-row justify-between" style={{ gap: 12 }}>
               <Text className={`text-[14px] ${muted}`}>{k}</Text>
@@ -134,16 +135,16 @@ export default function BookingPage() {
           ))}
         </View>
         <View className={`mt-4 pt-4 border-t flex-row justify-between items-baseline ${line}`}>
-          <Text className={`text-[15px] font-semibold ${strong}`}>Toplam</Text>
-          <Text className={`text-[22px] font-display font-extrabold tabular-nums ${strong}`}>{total.toLocaleString('tr-TR')} ₺</Text>
+          <Text className={`text-[15px] font-semibold ${strong}`}>{tt("Toplam")}</Text>
+          <Text className={`text-[22px] font-display font-extrabold tabular-nums ${strong}`}>{total.toLocaleString(locale)} ₺</Text>
         </View>
         <View className="flex-row items-start mt-3" style={{ gap: 8 }}>
           <Ionicons name="storefront-outline" size={15} color={isDark ? '#B8AE9F' : '#6B6157'} style={{ marginTop: 2 }} />
-          <Text className={`flex-1 text-[13px] leading-5 ${muted}`}>Ödemeyi randevu günü işletmede nakit ya da kartla yaparsın. Bookly ödeme almaz.</Text>
+          <Text className={`flex-1 text-[13px] leading-5 ${muted}`}>{tt("Ödemeyi randevu günü işletmede nakit ya da kartla yaparsın. Bookly ödeme almaz.")}</Text>
         </View>
         <View className="mt-5">
           <Button
-            label={closed ? 'Şu an randevu alınmıyor' : !time ? 'Saat seç' : user.isLoggedIn ? 'Randevuyu onayla' : 'Giriş yap ve onayla'}
+            label={closed ? tt("Şu an randevu alınmıyor") : !time ? tt("Saat seç") : user.isLoggedIn ? tt("Randevuyu onayla") : tt("Giriş yap ve onayla")}
             size="lg"
             full
             disabled={closed || !service || !date || !time}
@@ -151,16 +152,16 @@ export default function BookingPage() {
             onPress={submit}
           />
         </View>
-        <Text className={`text-[12px] text-center mt-3 ${muted}`}>Randevudan 2 saat öncesine kadar ücretsiz iptal</Text>
+        <Text className={`text-[12px] text-center mt-3 ${muted}`}>{tt("Randevudan 2 saat öncesine kadar ücretsiz iptal")}</Text>
       </View>
     </View>
   );
 
   return (
     <PageShell
-      title="Randevu al"
+      title={tt("Randevu al")}
       width="wide"
-      heading="Randevu al"
+      heading={tt("Randevu al")}
       above={
         <Pressable onPress={() => router.push(`/business/${business.id}` as any)} accessibilityRole="link" className="flex-row items-center mb-4" style={{ gap: 6 }}>
           <Ionicons name="arrow-back" size={15} color={isDark ? '#B8AE9F' : '#6B6157'} />
@@ -168,19 +169,19 @@ export default function BookingPage() {
         </Pressable>
       }
     >
-      <Seo title={`${business.name} randevu`} noindex />
+      <Seo title={tt("{0} randevu", business.name)} noindex />
       {closed ? (
         <View className={`rounded-xl border p-4 mt-6 ${isDark ? 'bg-amber-500/10 border-amber-500/30' : 'bg-amber-50 border-amber-200'}`}>
-          <Text className={`text-[14px] ${strong}`}>Bu işletme şu an online randevu almıyor. Telefonla ulaşabilirsin{business.phone ? `: ${business.phone}` : '.'}</Text>
+          <Text className={`text-[14px] ${strong}`}>{tt("Bu işletme şu an online randevu almıyor. Telefonla ulaşabilirsin")}{business.phone ? `: ${business.phone}` : '.'}</Text>
         </View>
       ) : null}
 
       <View className={isDesktop ? 'flex-row items-start' : ''} style={{ gap: 28 }}>
         <View className={isDesktop ? 'flex-[3]' : ''}>
-          {Step({ n: 1, title: "Hizmet", children: (
+          {Step({ n: 1, title: tt("Hizmet"), children: (
 <>
             {services.length === 0 ? (
-              <Text className={`text-[14px] ${muted}`}>İşletme henüz hizmet eklememiş.</Text>
+              <Text className={`text-[14px] ${muted}`}>{tt("İşletme henüz hizmet eklememiş.")}</Text>
             ) : (
               <View style={{ gap: 8 }}>
                 {services.map((s) => {
@@ -198,11 +199,11 @@ export default function BookingPage() {
                         <Text className={`text-[15px] font-medium ${strong}`}>{s.name}</Text>
                         {s.description || s.durationMinutes ? (
                           <Text className={`text-[13px] mt-0.5 ${muted}`} numberOfLines={2}>
-                            {[s.durationMinutes ? `${s.durationMinutes} dk` : '', s.description].filter(Boolean).join(' · ')}
+                            {[s.durationMinutes ? tt("{0} dk", s.durationMinutes) : '', s.description].filter(Boolean).join(' · ')}
                           </Text>
                         ) : null}
                       </View>
-                      <Text className={`text-[15px] font-semibold tabular-nums ${strong}`}>{s.price.toLocaleString('tr-TR')} ₺</Text>
+                      <Text className={`text-[15px] font-semibold tabular-nums ${strong}`}>{s.price.toLocaleString(locale)} ₺</Text>
                     </Pressable>
                   );
                 })}
@@ -212,7 +213,7 @@ export default function BookingPage() {
 ) })}
 
           {business.staffList?.length ? (
-            Step({ n: 2, title: "Uzman", children: (
+            Step({ n: 2, title: tt("Uzman"), children: (
 <>
               <View className="flex-row flex-wrap" style={{ gap: 8 }}>
                 {[ANY_STAFF, ...business.staffList.map((s) => s.name)].map((n) => {
@@ -236,7 +237,7 @@ export default function BookingPage() {
 ) })
           ) : null}
 
-          {Step({ n: business.staffList?.length ? 3 : 2, title: "Gün ve saat", children: (
+          {Step({ n: business.staffList?.length ? 3 : 2, title: tt("Gün ve saat"), children: (
 <>
             <SlotPicker
               businessId={business.id}
@@ -249,16 +250,16 @@ export default function BookingPage() {
                 setTime(t);
               }}
             />
-            {business.workingHours ? <Text className={`text-[13px] mt-4 ${muted}`}>Çalışma saatleri: {business.workingHours}</Text> : null}
+            {business.workingHours ? <Text className={`text-[13px] mt-4 ${muted}`}>{tt("Çalışma saatleri:")}{" "}{hoursLabel(business.workingHours)}</Text> : null}
           </>
 ) })}
 
           {group ? (
-            Step({ n: business.staffList?.length ? 4 : 3, title: "Kişi sayısı", children: (
+            Step({ n: business.staffList?.length ? 4 : 3, title: tt("Kişi sayısı"), children: (
 <>
               <View className="flex-row items-center" style={{ gap: 14 }}>
                 <Button label="" icon="remove" size="sm" variant="outline" disabled={people <= 1} onPress={() => setPeople((p) => Math.max(1, p - 1))} />
-                <Text className={`text-[20px] font-semibold tabular-nums w-8 text-center ${strong}`} accessibilityLabel={`${people} kişi`}>
+                <Text className={`text-[20px] font-semibold tabular-nums w-8 text-center ${strong}`} accessibilityLabel={tt("{0} kişi", people)}>
                   {people}
                 </Text>
                 <Button label="" icon="add" size="sm" variant="outline" disabled={people >= 12} onPress={() => setPeople((p) => Math.min(12, p + 1))} />

@@ -10,6 +10,7 @@ import { CoverImage } from '@/components/ui/CoverImage';
 import { useBooking } from '@/context/BookingContext';
 import { useTheme } from '@/context/ThemeContext';
 import { api, ApiError } from '@/utils/api';
+import { tt, locale } from '@/utils/i18n';
 
 type Thread = {
   businessId: string;
@@ -26,8 +27,8 @@ const when = (iso: string) => {
   const d = new Date(iso);
   const today = new Date();
   return d.toDateString() === today.toDateString()
-    ? d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
-    : d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+    ? d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
+    : d.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
 };
 
 /** Mesajlar: müşteri için işletmelerle, işletme sahibi için müşterilerle konuşmalar. */
@@ -45,7 +46,7 @@ export default function MessagesPage() {
       setThreads(r.threads);
       setError(null);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Sunucuya ulaşılamadı.');
+      setError(e instanceof ApiError ? e.message : tt("Sunucuya ulaşılamadı."));
     }
   }, [user.isLoggedIn]);
 
@@ -63,10 +64,10 @@ export default function MessagesPage() {
 
   if (!user.isLoggedIn) {
     return (
-      <PageShell title="Mesajlar" heading="Mesajlar" lead="İşletmelere randevu öncesi soru sormak için giriş yap.">
-        <Seo title="Mesajlar" noindex />
+      <PageShell title={tt("Mesajlar")} heading={tt("Mesajlar")} lead={tt("İşletmelere randevu öncesi soru sormak için giriş yap.")}>
+        <Seo title={tt("Mesajlar")} noindex />
         <View className="flex-row mt-8">
-          <Button label="Giriş yap" variant="dark" onPress={() => router.push('/auth/modal?mode=login' as any)} />
+          <Button label={tt("Giriş yap")} variant="dark" onPress={() => router.push('/auth/modal?mode=login' as any)} />
         </View>
       </PageShell>
     );
@@ -74,22 +75,22 @@ export default function MessagesPage() {
 
   return (
     <PageShell
-      title="Mesajlar"
-      heading="Mesajlar"
-      lead={owner ? 'Müşterilerinin sana yazdığı mesajlar. Cevapların müşterinin Mesajlar sayfasına düşer.' : 'İşletmelere yazdığın mesajlar ve cevapları. Yeni mesaj için işletme sayfasındaki “Soru sor” düğmesini kullan.'}
+      title={tt("Mesajlar")}
+      heading={tt("Mesajlar")}
+      lead={owner ? tt("Müşterilerinin sana yazdığı mesajlar. Cevapların müşterinin Mesajlar sayfasına düşer.") : tt("İşletmelere yazdığın mesajlar ve cevapları. Yeni mesaj için işletme sayfasındaki “Soru sor” düğmesini kullan.")}
     >
-      <Seo title="Mesajlar" noindex />
+      <Seo title={tt("Mesajlar")} noindex />
       <View className={`rounded-xl border mt-8 ${card}`}>
         {error ? <Text className="text-[14px] text-red-600 p-5">{error}</Text> : null}
         {threads && threads.length === 0 ? (
           <View className="p-8 items-center">
             <Ionicons name="chatbubbles-outline" size={28} color={isDark ? '#7A7064' : '#A39A8E'} />
-            <Text className={`text-[14px] mt-2 text-center ${muted}`}>{owner ? 'Henüz müşteri mesajı yok.' : 'Henüz kimseye yazmadın.'}</Text>
+            <Text className={`text-[14px] mt-2 text-center ${muted}`}>{owner ? tt("Henüz müşteri mesajı yok.") : tt("Henüz kimseye yazmadın.")}</Text>
           </View>
         ) : null}
         {(threads || []).map((t, i) => {
           const biz = businesses.find((b) => b.id === t.businessId);
-          const title = owner ? t.customerName || 'Müşteri' : biz?.name || t.businessName || 'İşletme';
+          const title = owner ? t.customerName || tt("Müşteri") : biz?.name || t.businessName || tt("İşletme");
           return (
             <Pressable
               key={`${t.businessId}-${t.customerId}`}
@@ -113,7 +114,7 @@ export default function MessagesPage() {
                   <Text className={`text-[12px] ${muted}`}>{when(t.lastAt)}</Text>
                 </View>
                 <Text className={`text-[14px] mt-0.5 ${t.unread ? strong : body}`} numberOfLines={1}>
-                  {(owner ? t.lastFrom === 'business' : t.lastFrom === 'customer') ? 'Sen: ' : ''}
+                  {(owner ? t.lastFrom === 'business' : t.lastFrom === 'customer') ? tt("Sen: ") : ''}
                   {t.lastText}
                 </Text>
               </View>

@@ -4,6 +4,7 @@ import { Animated, Pressable, Text, TextInput, View } from 'react-native';
 
 import { useReducedMotion } from '@/components/motion/useReducedMotion';
 import { useTheme } from '@/context/ThemeContext';
+import { tt } from '@/utils/i18n';
 
 type SearchBarProps = {
   value: string;
@@ -63,7 +64,7 @@ export function SearchBar({ value, onChangeText, placeholder, onSubmit, hideCanc
           onChangeText={onChangeText}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
-          placeholder={placeholder || 'Hizmet, işletme veya semt ara'}
+          placeholder={placeholder || tt("Hizmet, işletme veya semt ara")}
           placeholderTextColor={isDark ? '#655C52' : '#8C8276'}
           className={`ml-3 flex-1 text-sm font-medium ${isDark ? 'text-white' : 'text-ink-800'}`}
           style={{ outlineStyle: 'none' } as any}
@@ -71,14 +72,14 @@ export function SearchBar({ value, onChangeText, placeholder, onSubmit, hideCanc
           autoCorrect={false}
           returnKeyType="search"
           onSubmitEditing={onSubmit}
-          accessibilityLabel="İşletme veya hizmet ara"
+          accessibilityLabel={tt("İşletme veya hizmet ara")}
         />
         {value.length > 0 && (
           <Pressable
             onPress={() => onChangeText('')}
             hitSlop={10}
             accessibilityRole="button"
-            accessibilityLabel="Aramayı temizle"
+            accessibilityLabel={tt("Aramayı temizle")}
             className={`h-6 w-6 rounded-full items-center justify-center ${isDark ? 'bg-ink-700' : 'bg-ink-200'}`}
           >
             <Ionicons name="close" size={14} color={isDark ? '#E3DBD0' : '#4E463E'} />
@@ -93,9 +94,9 @@ export function SearchBar({ value, onChangeText, placeholder, onSubmit, hideCanc
           opacity: focus,
         }}
       >
-        <Pressable onPress={cancel} accessibilityRole="button" accessibilityLabel="Aramadan vazgeç" className="pl-3 py-3">
+        <Pressable onPress={cancel} accessibilityRole="button" accessibilityLabel={tt("Aramadan vazgeç")} className="pl-3 py-3">
           <Text numberOfLines={1} className={`text-sm font-semibold ${isDark ? 'text-ink-200' : 'text-ink-700'}`}>
-            Vazgeç
+            {tt("Vazgeç")}
           </Text>
         </Pressable>
       </Animated.View>

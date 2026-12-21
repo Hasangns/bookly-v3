@@ -16,6 +16,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { categories, turkeyCities } from '@/data/mock';
 import { useResponsive } from '@/hooks/useResponsive';
 import { UserRole } from '@/types';
+import { tt } from '@/utils/i18n';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -74,7 +75,7 @@ export default function AuthModalScreen() {
       setErrors({ form: result.message });
       return;
     }
-    showToast('Giriş yapıldı', 'Tekrar hoş geldin.', 'success');
+    showToast(tt("Giriş yapıldı"), tt("Tekrar hoş geldin."), 'success');
     routeAfterLogin(result.role);
   };
 
@@ -87,8 +88,8 @@ export default function AuthModalScreen() {
 
   const handleLoginSubmit = async () => {
     const next: Record<string, string> = {};
-    if (!EMAIL_REGEX.test(email.trim())) next.email = 'Geçerli bir e-posta adresi yaz.';
-    if (!password) next.password = 'Şifreni yaz.';
+    if (!EMAIL_REGEX.test(email.trim())) next.email = tt("Geçerli bir e-posta adresi yaz.");
+    if (!password) next.password = tt("Şifreni yaz.");
     setErrors(next);
     if (Object.keys(next).length) return;
     setSubmitting(true);
@@ -98,11 +99,11 @@ export default function AuthModalScreen() {
 
   const handleRegisterSubmit = async () => {
     const next: Record<string, string> = {};
-    if (name.trim().length < 2) next.name = 'Adını ve soyadını yaz.';
-    if (!EMAIL_REGEX.test(email.trim())) next.email = 'Geçerli bir e-posta adresi yaz.';
-    if (password.length < 6) next.password = 'Şifren en az 6 karakter olmalı.';
-    if (registerRole === 'business_owner' && !businessName.trim()) next.businessName = 'İşletmenin adını yaz.';
-    if (!consent) next.consent = 'Devam etmek için metinleri okuduğunu onayla.';
+    if (name.trim().length < 2) next.name = tt("Adını ve soyadını yaz.");
+    if (!EMAIL_REGEX.test(email.trim())) next.email = tt("Geçerli bir e-posta adresi yaz.");
+    if (password.length < 6) next.password = tt("Şifren en az 6 karakter olmalı.");
+    if (registerRole === 'business_owner' && !businessName.trim()) next.businessName = tt("İşletmenin adını yaz.");
+    if (!consent) next.consent = tt("Devam etmek için metinleri okuduğunu onayla.");
     setErrors(next);
     if (Object.keys(next).length) return;
 
@@ -123,12 +124,12 @@ export default function AuthModalScreen() {
         return;
       }
       showDialog({
-        title: 'İşletme hesabın açıldı',
-        message: `"${businessName.trim()}" için panelin hazır. Vitrinine fotoğraf, hizmet ve çalışma saatlerini ekle, sonra vergi levhanı yükle. Bookly ekibi onaylayınca işletmen aramalarda görünür.`,
+        title: tt("İşletme hesabın açıldı"),
+        message: tt("\"{0}\" için panelin hazır. Vitrinine fotoğraf, hizmet ve çalışma saatlerini ekle, sonra vergi levhanı yükle. Bookly ekibi onaylayınca işletmen aramalarda görünür.", businessName.trim()),
         variant: 'success',
         buttons: [
-          { text: 'Vitrini hazırla', onPress: () => router.replace('/owner/vitrin' as any) },
-          { text: 'İşletme paneli', style: 'cancel', onPress: () => router.replace('/owner/dashboard') },
+          { text: tt("Vitrini hazırla"), onPress: () => router.replace('/owner/vitrin' as any) },
+          { text: tt("İşletme paneli"), style: 'cancel', onPress: () => router.replace('/owner/dashboard') },
         ],
       });
     } else {
@@ -144,7 +145,7 @@ export default function AuthModalScreen() {
         setErrors({ form: result.message });
         return;
       }
-      showToast('Hesabın oluşturuldu', `Hoş geldin ${name.trim().split(' ')[0]}.`, 'success');
+      showToast(tt("Hesabın oluşturuldu"), tt("Hoş geldin {0}.", name.trim().split(' ')[0]), 'success');
       router.replace('/(tabs)');
     }
   };
@@ -164,7 +165,7 @@ export default function AuthModalScreen() {
             accessibilityState={{ selected: on }}
             className="mr-6 pb-3"
           >
-            <Text className={`text-[15px] ${on ? `font-semibold ${strong}` : muted}`}>{m === 'login' ? 'Giriş yap' : 'Hesap oluştur'}</Text>
+            <Text className={`text-[15px] ${on ? `font-semibold ${strong}` : muted}`}>{m === 'login' ? tt("Giriş yap") : tt("Hesap oluştur")}</Text>
             <View className="absolute left-0 right-0 -bottom-px h-[2px]" style={{ backgroundColor: on ? '#C2410C' : 'transparent' }} />
           </Pressable>
         );
@@ -175,7 +176,7 @@ export default function AuthModalScreen() {
   const passwordField = (onSubmit: () => void, newPassword: boolean) => (
     <View>
       <Text className={labelCls} nativeID="pw-label">
-        Şifre
+        {tt("Şifre")}
       </Text>
       <View className={`flex-row items-center h-12 rounded-lg border pl-4 ${isDark ? 'bg-ink-900 border-ink-700' : 'bg-white border-ink-300'}`}>
         <TextInput
@@ -185,7 +186,7 @@ export default function AuthModalScreen() {
           secureTextEntry={!showPassword}
           autoComplete={newPassword ? 'new-password' : 'current-password'}
           accessibilityLabelledBy="pw-label"
-          placeholder={newPassword ? 'En az 6 karakter' : ''}
+          placeholder={newPassword ? tt("En az 6 karakter") : ''}
           placeholderTextColor="#8C8276"
           returnKeyType="go"
           className={`flex-1 h-12 text-[15px] ${strong}`}
@@ -194,7 +195,7 @@ export default function AuthModalScreen() {
         <Pressable
           onPress={() => setShowPassword((v) => !v)}
           accessibilityRole="button"
-          accessibilityLabel={showPassword ? 'Şifreyi gizle' : 'Şifreyi göster'}
+          accessibilityLabel={showPassword ? tt("Şifreyi gizle") : tt("Şifreyi göster")}
           className="h-12 w-12 items-center justify-center"
         >
           <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={19} color={isDark ? '#A39A8E' : '#655C52'} />
@@ -210,7 +211,7 @@ export default function AuthModalScreen() {
         <GoogleSignInButton onCredential={handleGoogle} text={authMode === 'register' ? 'signup_with' : 'continue_with'} />
         <View className="flex-row items-center my-6">
           <View className={`flex-1 h-px ${isDark ? 'bg-ink-800' : 'bg-ink-200'}`} />
-          <Text className={`mx-3 text-[13px] ${muted}`}>ya da e-posta ile</Text>
+          <Text className={`mx-3 text-[13px] ${muted}`}>{tt("ya da e-posta ile")}</Text>
           <View className={`flex-1 h-px ${isDark ? 'bg-ink-800' : 'bg-ink-200'}`} />
         </View>
       </>
@@ -221,7 +222,7 @@ export default function AuthModalScreen() {
       {googleBlock}
       <View>
         <Text className={labelCls} nativeID="email-label">
-          E-posta
+          {tt("E-posta")}
         </Text>
         <TextInput
           value={email}
@@ -230,7 +231,7 @@ export default function AuthModalScreen() {
           autoCapitalize="none"
           autoComplete="email"
           accessibilityLabelledBy="email-label"
-          placeholder="ornek@eposta.com"
+          placeholder={tt("ornek@eposta.com")}
           placeholderTextColor="#8C8276"
           className={inputCls}
         />
@@ -238,9 +239,9 @@ export default function AuthModalScreen() {
       </View>
       {passwordField(handleLoginSubmit, false)}
       {errors.form ? <Text className={errCls} accessibilityRole="alert">{errors.form}</Text> : null}
-      <Button label="Giriş yap" size="lg" full loading={submitting} onPress={handleLoginSubmit} />
-      <Pressable onPress={() => router.push(`/iletisim?konu=${encodeURIComponent('Hesap ve şifre')}` as any)} accessibilityRole="link" className="self-center">
-        <Text className={`text-[14px] underline ${muted}`}>Şifreni mi unuttun?</Text>
+      <Button label={tt("Giriş yap")} size="lg" full loading={submitting} onPress={handleLoginSubmit} />
+      <Pressable onPress={() => router.push(`/iletisim?konu=${encodeURIComponent(tt("Hesap ve şifre"))}` as any)} accessibilityRole="link" className="self-center">
+        <Text className={`text-[14px] underline ${muted}`}>{tt("Şifreni mi unuttun?")}</Text>
       </Pressable>
     </View>
   );
@@ -258,7 +259,7 @@ export default function AuthModalScreen() {
               accessibilityState={{ checked: on }}
               className={`flex-1 h-10 rounded-md items-center justify-center ${on ? (isDark ? 'bg-ink-700' : 'bg-white shadow-sm') : ''}`}
             >
-              <Text className={`text-sm ${on ? `font-semibold ${strong}` : muted}`}>{r === 'customer' ? 'Randevu almak için' : 'İşletmem için'}</Text>
+              <Text className={`text-sm ${on ? `font-semibold ${strong}` : muted}`}>{r === 'customer' ? tt("Randevu almak için") : tt("İşletmem için")}</Text>
             </Pressable>
           );
         })}
@@ -268,7 +269,7 @@ export default function AuthModalScreen() {
 
       <View>
         <Text className={labelCls} nativeID="name-label">
-          {registerRole === 'business_owner' ? 'Yetkili adı soyadı' : 'Ad soyad'}
+          {registerRole === 'business_owner' ? tt("Yetkili adı soyadı") : tt("Ad soyad")}
         </Text>
         <TextInput value={name} onChangeText={setName} autoComplete="name" accessibilityLabelledBy="name-label" className={inputCls} />
         {errors.name ? <Text className={errCls}>{errors.name}</Text> : null}
@@ -278,26 +279,26 @@ export default function AuthModalScreen() {
         <>
           <View>
             <Text className={labelCls} nativeID="biz-label">
-              İşletme adı
+              {tt("İşletme adı")}
             </Text>
-            <TextInput value={businessName} onChangeText={setBusinessName} accessibilityLabelledBy="biz-label" className={inputCls} placeholder="ör. Atlas Kuaför" placeholderTextColor="#8C8276" />
+            <TextInput value={businessName} onChangeText={setBusinessName} accessibilityLabelledBy="biz-label" className={inputCls} placeholder={tt("ör. Atlas Kuaför")} placeholderTextColor="#8C8276" />
             {errors.businessName ? <Text className={errCls}>{errors.businessName}</Text> : null}
           </View>
           <View>
-            <Text className={labelCls}>Kategori</Text>
+            <Text className={labelCls}>{tt("Kategori")}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
               {categories
                 .filter((c) => c.id !== 'all')
                 .map((c) => (
                   <Pressable key={c.id} onPress={() => setBusinessCategory(c.id)} accessibilityRole="radio" accessibilityState={{ checked: businessCategory === c.id }} className={chip(businessCategory === c.id)}>
-                    <Text className={chipText(businessCategory === c.id)}>{c.label}</Text>
+                    <Text className={chipText(businessCategory === c.id)}>{tt(c.label)}</Text>
                   </Pressable>
                 ))}
             </ScrollView>
           </View>
           <View>
             <Text className={labelCls} nativeID="phone-label">
-              İşletme telefonu
+              {tt("İşletme telefonu")}
             </Text>
             <TextInput value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" accessibilityLabelledBy="phone-label" placeholder="0 (5xx) xxx xx xx" placeholderTextColor="#8C8276" className={inputCls} />
           </View>
@@ -306,18 +307,18 @@ export default function AuthModalScreen() {
 
       <View className="flex-row" style={{ gap: 12 }}>
         <View className="flex-1">
-          <Text className={labelCls}>İl</Text>
-          <SelectField label="İl" value={selectedCity} options={Object.keys(turkeyCities)} onChange={handleCityChange} />
+          <Text className={labelCls}>{tt("İl")}</Text>
+          <SelectField label={tt("İl")} value={selectedCity} options={Object.keys(turkeyCities)} onChange={handleCityChange} />
         </View>
         <View className="flex-1">
-          <Text className={labelCls}>İlçe / semt</Text>
-          <SelectField label="İlçe" value={selectedDistrict} options={availableDistricts} onChange={setSelectedDistrict} />
+          <Text className={labelCls}>{tt("İlçe / semt")}</Text>
+          <SelectField label={tt("İlçe")} value={selectedDistrict} options={availableDistricts} onChange={setSelectedDistrict} />
         </View>
       </View>
 
       <View>
         <Text className={labelCls} nativeID="remail-label">
-          E-posta
+          {tt("E-posta")}
         </Text>
         <TextInput
           value={email}
@@ -326,7 +327,7 @@ export default function AuthModalScreen() {
           autoCapitalize="none"
           autoComplete="email"
           accessibilityLabelledBy="remail-label"
-          placeholder="ornek@eposta.com"
+          placeholder={tt("ornek@eposta.com")}
           placeholderTextColor="#8C8276"
           className={inputCls}
         />
@@ -344,20 +345,20 @@ export default function AuthModalScreen() {
         </View>
         <Text className={`flex-1 text-[13px] leading-5 ${isDark ? 'text-ink-300' : 'text-ink-600'}`}>
           <Link href="/legal/privacy" className={`underline ${strong}`}>
-            Aydınlatma Metni
+            {tt("Aydınlatma Metni")}
           </Link>
-          'ni ve{' '}
+          {tt("'ni ve")}{' '}
           <Link href="/legal/terms" className={`underline ${strong}`}>
-            Kullanım Koşulları
+            {tt("Kullanım Koşulları")}
           </Link>
-          'nı okudum, kabul ediyorum.
+          {tt("'nı okudum, kabul ediyorum.")}
         </Text>
       </Pressable>
       {errors.consent ? <Text className={errCls}>{errors.consent}</Text> : null}
       {errors.form ? <Text className={errCls} accessibilityRole="alert">{errors.form}</Text> : null}
 
       <Button
-        label={registerRole === 'business_owner' ? 'İşletme hesabını aç' : 'Hesabımı oluştur'}
+        label={registerRole === 'business_owner' ? tt("İşletme hesabını aç") : tt("Hesabımı oluştur")}
         size="lg"
         full
         loading={submitting}
@@ -372,18 +373,18 @@ export default function AuthModalScreen() {
       <Text className={`text-[15px] mt-1 ${muted}`}>{user.email}</Text>
       <View className="mt-8" style={{ gap: 10 }}>
         <Button
-          label={user.role === 'business_owner' ? 'İşletme paneline git' : user.role === 'admin' ? 'Yönetim paneline git' : 'Hesabıma git'}
+          label={user.role === 'business_owner' ? tt("İşletme paneline git") : user.role === 'admin' ? tt("Yönetim paneline git") : tt("Hesabıma git")}
           variant="dark"
           full
           onPress={() => router.push((user.role === 'business_owner' ? '/owner/dashboard' : user.role === 'admin' ? '/admin' : '/(tabs)/profile') as any)}
         />
         <Button
-          label="Çıkış yap"
+          label={tt("Çıkış yap")}
           variant="outline"
           full
           onPress={() => {
             logout();
-            showToast('Çıkış yapıldı', 'Görüşmek üzere.', 'info');
+            showToast(tt("Çıkış yapıldı"), tt("Görüşmek üzere."), 'info');
           }}
         />
       </View>
@@ -392,8 +393,8 @@ export default function AuthModalScreen() {
 
   return (
     <SafeAreaView className={`flex-1 ${isDark ? 'bg-ink-950' : 'bg-white'}`} edges={isDesktop ? [] : ['top', 'bottom']}>
-      <Seo title={authMode === 'register' ? 'Hesap oluştur' : 'Giriş yap'} noindex />
-      {isDesktop ? null : <PageHeader title={authMode === 'register' ? 'Hesap oluştur' : 'Giriş yap'} />}
+      <Seo title={authMode === 'register' ? tt("Hesap oluştur") : tt("Giriş yap")} noindex />
+      {isDesktop ? null : <PageHeader title={authMode === 'register' ? tt("Hesap oluştur") : tt("Giriş yap")} />}
       <ScrollView contentContainerStyle={{ paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
         <View style={{ width: '100%', maxWidth: 440, alignSelf: 'center', paddingHorizontal: 20 }} className={isDesktop ? 'pt-14' : 'pt-6'}>
           {isDesktop ? (
@@ -406,14 +407,14 @@ export default function AuthModalScreen() {
           ) : (
             <>
               <Text accessibilityRole="header" aria-level={1} className={`font-display text-[30px] leading-9 font-bold ${strong}`}>
-                {authMode === 'login' ? 'Tekrar hoş geldin' : registerRole === 'business_owner' ? 'İşletmeni ekle' : 'Bookly hesabı oluştur'}
+                {authMode === 'login' ? tt("Tekrar hoş geldin") : registerRole === 'business_owner' ? tt("İşletmeni ekle") : tt("Bookly hesabı oluştur")}
               </Text>
               <Text className={`text-[15px] leading-6 mt-2 mb-7 ${muted}`}>
                 {authMode === 'login'
-                  ? 'Randevularını yönetmek için giriş yap.'
+                  ? tt("Randevularını yönetmek için giriş yap.")
                   : registerRole === 'business_owner'
-                    ? 'İşletme hesabınla takvimini, hizmetlerini ve randevularını yönet.'
-                    : 'Randevu almak, favorilerini kaydetmek ve hatırlatma almak için.'}
+                    ? tt("İşletme hesabınla takvimini, hizmetlerini ve randevularını yönet.")
+                    : tt("Randevu almak, favorilerini kaydetmek ve hatırlatma almak için.")}
               </Text>
               {tabs}
               {authMode === 'login' ? loginForm : registerForm}

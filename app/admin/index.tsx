@@ -14,6 +14,7 @@ import { useResponsive } from '@/hooks/useResponsive';
 import type { Business, VerificationStatus } from '@/types';
 import { api, ApiError } from '@/utils/api';
 import { formatTurkishDate } from '@/utils/dates';
+import { locale, tServer, tt } from '@/utils/i18n';
 
 type Tab = 'overview' | 'users' | 'businesses' | 'appointments' | 'reviews' | 'messages';
 type Role = 'customer' | 'business_owner' | 'admin';
@@ -40,11 +41,11 @@ type AdminAppointment = { id: string; businessId: string; businessName: string; 
 type AdminReview = { id: string; businessId: string; userName: string; userEmail?: string; rating: number; comment: string; createdAt?: string; date?: string };
 type Message = { id: string; name: string; email: string; topic: string; message: string; createdAt: string; status: 'new' | 'read' };
 
-const ROLE_LABEL: Record<Role, string> = { admin: 'Yönetici', business_owner: 'İşletme sahibi', customer: 'Müşteri' };
-const STATUS_LABEL: Record<VerificationStatus, string> = { approved: 'Yayında', pending: 'Onay bekliyor', rejected: 'Kaldırıldı' };
-const catLabel = (id: string) => categories.find((c) => c.id === id)?.label || id;
-const errText = (e: unknown) => (e instanceof ApiError ? e.message : 'Sunucuya ulaşılamadı. Bookly sunucusunun açık olduğundan emin ol.');
-const dateTime = (iso?: string) => (iso ? new Date(iso).toLocaleString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
+const ROLE_LABEL: Record<Role, string> = { admin: tt("Yönetici"), business_owner: tt("İşletme sahibi"), customer: tt("Müşteri") };
+const STATUS_LABEL: Record<VerificationStatus, string> = { approved: tt("Yayında"), pending: tt("Onay bekliyor"), rejected: tt("Kaldırıldı") };
+const catLabel = (id: string) => tt(categories.find((c) => c.id === id)?.label || id);
+const errText = (e: unknown) => (e instanceof ApiError ? e.message : tt("Sunucuya ulaşılamadı. Bookly sunucusunun açık olduğundan emin ol."));
+const dateTime = (iso?: string) => (iso ? new Date(iso).toLocaleString(locale, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
 
 /** Sunucudan bir yönetici listesini yükler; reload ile yenilenir. */
 function useAdminData<T>(path: string, enabled: boolean) {
@@ -135,13 +136,13 @@ export default function AdminPage() {
 
   if (!isAdmin) {
     return (
-      <PageShell title="Yönetim" heading="Yönetim" lead="Bu sayfa Bookly yöneticileri içindir. Yönetici hesabınla giriş yaptıysan sayfayı yenile.">
-        <Seo title="Yönetim" noindex />
+      <PageShell title={tt("Yönetim")} heading={tt("Yönetim")} lead={tt("Bu sayfa Bookly yöneticileri içindir. Yönetici hesabınla giriş yaptıysan sayfayı yenile.")}>
+        <Seo title={tt("Yönetim")} noindex />
         <View className="flex-row mt-8" style={{ gap: 10 }}>
           {user.isLoggedIn ? (
-            <Button label="Ana sayfa" variant="outline" onPress={() => router.replace('/' as any)} />
+            <Button label={tt("Ana sayfa")} variant="outline" onPress={() => router.replace('/' as any)} />
           ) : (
-            <Button label="Giriş yap" variant="dark" onPress={() => router.push('/auth/modal?mode=login' as any)} />
+            <Button label={tt("Giriş yap")} variant="dark" onPress={() => router.push('/auth/modal?mode=login' as any)} />
           )}
         </View>
       </PageShell>
@@ -152,21 +153,21 @@ export default function AdminPage() {
     setGranting(true);
     try {
       const res = await api<{ message: string; invited?: boolean }>('/api/admin/roles', { method: 'PUT', body: { email: targetEmail, role: targetRole, linkedBusinessId: businessId } });
-      showToast(res.invited ? 'Davet kaydedildi' : 'Yetki güncellendi', res.message, 'success');
+      showToast(res.invited ? tt("Davet kaydedildi") : tt("Yetki güncellendi"), tServer(res.message), 'success');
       setEmail('');
       setBizPick(null);
       setBizQuery('');
       overview.reload();
       users.reload();
     } catch (e) {
-      showToast('Yapılamadı', errText(e), 'error');
+      showToast(tt("Yapılamadı"), errText(e), 'error');
     } finally {
       setGranting(false);
     }
   };
 
   const confirm = (title: string, message: string, action: string, run: () => void) =>
-    showDialog({ title, message, variant: 'warning', buttons: [{ text: 'Vazgeç', style: 'cancel' }, { text: action, style: 'destructive', onPress: run }] });
+    showDialog({ title, message, variant: 'warning', buttons: [{ text: tt("Vazgeç"), style: 'cancel' }, { text: action, style: 'destructive', onPress: run }] });
 
   const call = async (fn: () => Promise<any>, ok: string, after?: () => void) => {
     try {
@@ -174,13 +175,13 @@ export default function AdminPage() {
       showToast(ok, undefined, 'success');
       after?.();
     } catch (e) {
-      showToast('Yapılamadı', errText(e), 'error');
+      showToast(tt("Yapılamadı"), errText(e), 'error');
     }
   };
 
   const setVerification = (b: Business, status: VerificationStatus) => {
     updateBusinessVerification(b.id, status);
-    showToast(status === 'approved' ? 'İşletme yayında' : 'İşletme yayından kaldırıldı', b.name, 'success');
+    showToast(status === 'approved' ? tt("İşletme yayında") : tt("İşletme yayından kaldırıldı"), b.name, 'success');
     setTimeout(() => {
       refreshBusinessState();
       overview.reload();
@@ -216,9 +217,9 @@ export default function AdminPage() {
   const Empty = ({ text }: { text: string }) => <Text className={`text-[14px] px-5 pb-6 ${muted}`}>{text}</Text>;
   const ErrorLine = ({ text }: { text: string | null }) => (text ? <Text className="text-[14px] text-red-600 px-5 pb-4">{text}</Text> : null);
   const Reload = ({ onPress, loading }: { onPress: () => void; loading: boolean }) => (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="Yenile" className="flex-row items-center" style={{ gap: 6 }}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={tt("Yenile")} className="flex-row items-center" style={{ gap: 6 }}>
       <Ionicons name="refresh" size={15} color={iconColor} />
-      <Text className={`text-[13px] ${muted}`}>{loading ? 'Yükleniyor…' : 'Yenile'}</Text>
+      <Text className={`text-[13px] ${muted}`}>{loading ? tt("Yükleniyor…") : tt("Yenile")}</Text>
     </Pressable>
   );
 
@@ -226,12 +227,12 @@ export default function AdminPage() {
   const unread = (messages.data?.messages || []).filter((m) => m.status !== 'read').length;
 
   const TABS: [Tab, string, number?][] = [
-    ['overview', 'Genel bakış'],
-    ['users', 'Kullanıcılar', o?.users],
-    ['businesses', 'İşletmeler', bizCounts.pending || undefined],
-    ['appointments', 'Randevular', o?.appointments],
-    ['reviews', 'Yorumlar', o?.reviews],
-    ['messages', 'Mesajlar', unread || o?.unreadMessages || undefined],
+    ['overview', tt("Genel bakış")],
+    ['users', tt("Kullanıcılar"), o?.users],
+    ['businesses', tt("İşletmeler"), bizCounts.pending || undefined],
+    ['appointments', tt("Randevular"), o?.appointments],
+    ['reviews', tt("Yorumlar"), o?.reviews],
+    ['messages', tt("Mesajlar"), unread || o?.unreadMessages || undefined],
   ];
 
   const Tile = ({ label, value, hint, go }: { label: string; value: number | string | undefined; hint?: string; go?: Tab }) => (
@@ -256,22 +257,22 @@ export default function AdminPage() {
           <View className="flex-row items-center flex-wrap" style={{ gap: 8 }}>
             <Text className={`text-[15px] font-semibold ${strong}`}>{b.name}</Text>
             <Pill text={STATUS_LABEL[st]} tone={st === 'approved' ? 'green' : st === 'pending' ? 'amber' : 'grey'} />
-            {b.ownerId || b.id.startsWith('biz-') ? <Pill text="Sahibi ekledi" tone="brand" /> : null}
-            {overview.data?.documentCounts?.[b.id] ? <Pill text={`${overview.data.documentCounts[b.id]} belge`} tone="green" /> : null}
+            {b.ownerId || b.id.startsWith('biz-') ? <Pill text={tt("Sahibi ekledi")} tone="brand" /> : null}
+            {overview.data?.documentCounts?.[b.id] ? <Pill text={tt("{0} belge", overview.data.documentCounts[b.id])} tone="green" /> : null}
           </View>
           <Text className={`text-[13px] mt-0.5 ${body}`}>
             {catLabel(b.categoryId)} · {b.location} · No: {b.id}
           </Text>
         </View>
         <View className="flex-row flex-wrap" style={{ gap: 8 }}>
-          {st !== 'approved' ? <Button label="Onayla" size="sm" icon="checkmark" onPress={() => setVerification(b, 'approved')} /> : null}
+          {st !== 'approved' ? <Button label={tt("Onayla")} size="sm" icon="checkmark" onPress={() => setVerification(b, 'approved')} /> : null}
           {st !== 'rejected' ? (
-            <Button label="Yayından kaldır" size="sm" variant="outline" onPress={() => confirm('Yayından kaldırılsın mı?', `${b.name} aramalarda ve kategori sayfalarında görünmeyecek.`, 'Kaldır', () => setVerification(b, 'rejected'))} />
+            <Button label={tt("Yayından kaldır")} size="sm" variant="outline" onPress={() => confirm(tt("Yayından kaldırılsın mı?"), tt("{0} aramalarda ve kategori sayfalarında görünmeyecek.", b.name), tt("Kaldır"), () => setVerification(b, 'rejected'))} />
           ) : null}
-          <Button label="Sayfa" size="sm" variant="ghost" iconRight="open-outline" onPress={() => router.push(`/business/${b.id}` as any)} />
-          <Button label="Vitrin" size="sm" variant="ghost" onPress={() => router.push(`/owner/vitrin?id=${b.id}` as any)} />
-          <Button label="Belgeler" size="sm" variant="ghost" onPress={() => router.push(`/owner/verification?id=${b.id}` as any)} />
-          <Button label="Panel" size="sm" variant="ghost" onPress={() => router.push(`/owner/dashboard?id=${b.id}` as any)} />
+          <Button label={tt("Sayfa")} size="sm" variant="ghost" iconRight="open-outline" onPress={() => router.push(`/business/${b.id}` as any)} />
+          <Button label={tt("Vitrin")} size="sm" variant="ghost" onPress={() => router.push(`/owner/vitrin?id=${b.id}` as any)} />
+          <Button label={tt("Belgeler")} size="sm" variant="ghost" onPress={() => router.push(`/owner/verification?id=${b.id}` as any)} />
+          <Button label={tt("Panel")} size="sm" variant="ghost" onPress={() => router.push(`/owner/dashboard?id=${b.id}` as any)} />
         </View>
       </View>
     );
@@ -279,12 +280,12 @@ export default function AdminPage() {
 
   return (
     <PageShell
-      title="Yönetim"
+      title={tt("Yönetim")}
       width="wide"
-      heading="Yönetim"
-      lead={`Hoş geldin ${user.name.split(' ')[0]}. Kullanıcıları, işletmeleri, randevuları ve gelen mesajları buradan yönetirsin.`}
+      heading={tt("Yönetim")}
+      lead={tt("Hoş geldin {0}. Kullanıcıları, işletmeleri, randevuları ve gelen mesajları buradan yönetirsin.", user.name.split(' ')[0])}
     >
-      <Seo title="Yönetim" noindex />
+      <Seo title={tt("Yönetim")} noindex />
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} className={`mt-8 border-b ${line}`} contentContainerStyle={{ gap: 22 }}>
         <View accessibilityRole="tablist" className="flex-row" style={{ gap: 22 }}>
@@ -313,32 +314,32 @@ export default function AdminPage() {
       {tab === 'overview' ? (
         <>
           <View className="flex-row flex-wrap mt-6" style={{ gap: 12 }}>
-            <Tile label="Kullanıcılar" value={o?.users} hint={o ? `${o.customers} müşteri · ${o.owners} işletme · ${o.admins} yönetici` : undefined} go="users" />
-            <Tile label="Onay bekleyen işletme" value={bizCounts.pending} hint={`${bizCounts.new} işletmeyi sahipleri ekledi`} go="businesses" />
-            <Tile label="Randevular" value={o?.appointments} hint={o ? `${o.upcoming} yaklaşan · ${o.cancelled} iptal` : undefined} go="appointments" />
-            <Tile label="Okunmamış mesaj" value={o ? unread || o.unreadMessages : undefined} hint={o ? `toplam ${o.messages} mesaj · ${o.reviews} yorum` : undefined} go="messages" />
+            <Tile label={tt("Kullanıcılar")} value={o?.users} hint={o ? tt("{0} müşteri · {1} işletme · {2} yönetici", o.customers, o.owners, o.admins) : undefined} go="users" />
+            <Tile label={tt("Onay bekleyen işletme")} value={bizCounts.pending} hint={tt("{0} işletmeyi sahipleri ekledi", bizCounts.new)} go="businesses" />
+            <Tile label={tt("Randevular")} value={o?.appointments} hint={o ? tt("{0} yaklaşan · {1} iptal", o.upcoming, o.cancelled) : undefined} go="appointments" />
+            <Tile label={tt("Okunmamış mesaj")} value={o ? unread || o.unreadMessages : undefined} hint={o ? tt("toplam {0} mesaj · {1} yorum", o.messages, o.reviews) : undefined} go="messages" />
           </View>
 
-          {Section({ title: "Onay bekleyen işletmeler", right: bizCounts.pending > 5 ? <Button label="Tümü" size="sm" variant="ghost" onPress={() => { setBizFilter('pending'); setTab('businesses'); }} /> : null, pad: false, children: (
+          {Section({ title: tt("Onay bekleyen işletmeler"), right: bizCounts.pending > 5 ? <Button label={tt("Tümü")} size="sm" variant="ghost" onPress={() => { setBizFilter('pending'); setTab('businesses'); }} /> : null, pad: false, children: (
 <>
             {bizCounts.pending === 0 ? (
-              <Empty text="Bekleyen başvuru yok." />
+              <Empty text={tt("Bekleyen başvuru yok.")} />
             ) : (
               businesses.filter((b) => b.verificationStatus === 'pending').slice(0, 5).map((b, i) => <BusinessRow key={b.id} b={b} i={i} />)
             )}
           </>
 ) })}
 
-          {Section({ title: "Son mesajlar", right: <Button label="Mesajlara git" size="sm" variant="ghost" onPress={() => setTab('messages')} />, pad: false, children: (
+          {Section({ title: tt("Son mesajlar"), right: <Button label={tt("Mesajlara git")} size="sm" variant="ghost" onPress={() => setTab('messages')} />, pad: false, children: (
 <>
             {(messages.data?.messages || []).length === 0 ? (
-              <Empty text="İletişim formundan gelen mesaj yok." />
+              <Empty text={tt("İletişim formundan gelen mesaj yok.")} />
             ) : (
               (messages.data?.messages || []).slice(0, 3).map((m, i) => (
                 <View key={m.id} className={`px-5 py-3 ${i ? `border-t ${line}` : ''}`}>
                   <View className="flex-row items-center" style={{ gap: 8 }}>
                     <Text className={`text-[14px] font-semibold ${strong}`}>{m.name}</Text>
-                    {m.status !== 'read' ? <Pill text="Yeni" tone="brand" /> : null}
+                    {m.status !== 'read' ? <Pill text={tt("Yeni")} tone="brand" /> : null}
                     <Text className={`text-[12px] ${muted}`}>{dateTime(m.createdAt)}</Text>
                   </View>
                   <Text className={`text-[14px] mt-0.5 ${body}`} numberOfLines={1}>
@@ -354,27 +355,27 @@ export default function AdminPage() {
 
       {tab === 'users' ? (
         <>
-          {Section({ title: "E-postayla yetki ver", children: (
+          {Section({ title: tt("E-postayla yetki ver"), children: (
 <>
             <Text className={`text-[14px] leading-5 -mt-1 mb-4 ${muted}`}>
-              Hesabı varsa yetki hemen geçerli olur. Yönetici yapacağın kişinin henüz hesabı yoksa davet kaydedilir; o e-postayla kayıt olunca ya da Google ile girince yönetici olur.
+              {tt("Hesabı varsa yetki hemen geçerli olur. Yönetici yapacağın kişinin henüz hesabı yoksa davet kaydedilir; o e-postayla kayıt olunca ya da Google ile girince yönetici olur.")}
             </Text>
             <View className={isDesktop ? 'flex-row items-start' : ''} style={{ gap: 12 }}>
               <View className={isDesktop ? 'flex-[2]' : ''}>
-                <Text className={`text-[13px] font-semibold mb-1.5 ${isDark ? 'text-ink-200' : 'text-ink-800'}`}>E-posta</Text>
+                <Text className={`text-[13px] font-semibold mb-1.5 ${isDark ? 'text-ink-200' : 'text-ink-800'}`}>{tt("E-posta")}</Text>
                 <TextInput
                   value={email}
                   onChangeText={setEmail}
-                  placeholder="ornek@gmail.com"
+                  placeholder={tt("ornek@gmail.com")}
                   placeholderTextColor="#8C8276"
                   autoCapitalize="none"
                   keyboardType="email-address"
-                  accessibilityLabel="E-posta"
+                  accessibilityLabel={tt("E-posta")}
                   className={field}
                 />
               </View>
               <View className={isDesktop ? 'flex-[2]' : 'mt-3'}>
-                <Text className={`text-[13px] font-semibold mb-1.5 ${isDark ? 'text-ink-200' : 'text-ink-800'}`}>Rol</Text>
+                <Text className={`text-[13px] font-semibold mb-1.5 ${isDark ? 'text-ink-200' : 'text-ink-800'}`}>{tt("Rol")}</Text>
                 <View accessibilityRole="radiogroup" className={`flex-row rounded-lg border p-1 ${isDark ? 'border-ink-700' : 'border-ink-300'}`} style={{ gap: 4 }}>
                   {(['admin', 'business_owner', 'customer'] as Role[]).map((r) => {
                     const on = role === r;
@@ -395,19 +396,19 @@ export default function AdminPage() {
             </View>
             {role === 'business_owner' ? (
               <View className="mt-3">
-                <Text className={`text-[13px] font-semibold mb-1.5 ${isDark ? 'text-ink-200' : 'text-ink-800'}`}>Hangi işletme?</Text>
+                <Text className={`text-[13px] font-semibold mb-1.5 ${isDark ? 'text-ink-200' : 'text-ink-800'}`}>{tt("Hangi işletme?")}</Text>
                 {bizPick ? (
                   <View className={`flex-row items-center rounded-lg border px-3 h-11 ${isDark ? 'border-ink-700' : 'border-ink-300'}`} style={{ gap: 8 }}>
                     <Ionicons name="storefront-outline" size={16} color={iconColor} />
                     <Text className={`flex-1 text-[15px] ${strong}`}>
                       {bizPick.name} <Text className={muted}>· {bizPick.location}</Text>
                     </Text>
-                    <Pressable onPress={() => { setBizPick(null); setBizQuery(''); }} accessibilityRole="button" accessibilityLabel="Seçimi kaldır">
+                    <Pressable onPress={() => { setBizPick(null); setBizQuery(''); }} accessibilityRole="button" accessibilityLabel={tt("Seçimi kaldır")}>
                       <Ionicons name="close" size={18} color={iconColor} />
                     </Pressable>
                   </View>
                 ) : (
-                  <TextInput value={bizQuery} onChangeText={setBizQuery} placeholder="İşletme adını yaz" placeholderTextColor="#8C8276" accessibilityLabel="İşletme ara" className={field} />
+                  <TextInput value={bizQuery} onChangeText={setBizQuery} placeholder={tt("İşletme adını yaz")} placeholderTextColor="#8C8276" accessibilityLabel={tt("İşletme ara")} className={field} />
                 )}
                 {bizMatches.length ? (
                   <View className={`rounded-lg border mt-1 ${card}`}>
@@ -423,7 +424,7 @@ export default function AdminPage() {
             ) : null}
             <View className="flex-row mt-4">
               <Button
-                label={role === 'admin' ? 'Yönetici yap' : role === 'business_owner' ? 'İşletme sahibi yap' : 'Müşteri yap'}
+                label={role === 'admin' ? tt("Yönetici yap") : role === 'business_owner' ? tt("İşletme sahibi yap") : tt("Müşteri yap")}
                 icon="shield-checkmark-outline"
                 loading={granting}
                 disabled={!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || (role === 'business_owner' && !bizPick)}
@@ -433,13 +434,13 @@ export default function AdminPage() {
 
             {o?.adminInvites?.length ? (
               <View className={`mt-5 pt-4 border-t ${line}`}>
-                <Text className={`text-[13px] font-semibold mb-2 ${strong}`}>Bekleyen yönetici davetleri</Text>
+                <Text className={`text-[13px] font-semibold mb-2 ${strong}`}>{tt("Bekleyen yönetici davetleri")}</Text>
                 {o.adminInvites.map((inv) => (
                   <View key={inv} className="flex-row items-center py-1.5" style={{ gap: 10 }}>
                     <Ionicons name="mail-outline" size={16} color={iconColor} />
                     <Text className={`flex-1 text-[14px] ${body}`}>{inv}</Text>
-                    <Pressable onPress={() => call(() => api(`/api/admin/invites/${encodeURIComponent(inv)}`, { method: 'DELETE' }), 'Davet kaldırıldı', overview.reload)} accessibilityRole="button">
-                      <Text className={`text-[13px] underline ${muted}`}>Kaldır</Text>
+                    <Pressable onPress={() => call(() => api(`/api/admin/invites/${encodeURIComponent(inv)}`, { method: 'DELETE' }), tt("Davet kaldırıldı"), overview.reload)} accessibilityRole="button">
+                      <Text className={`text-[13px] underline ${muted}`}>{tt("Kaldır")}</Text>
                     </Pressable>
                   </View>
                 ))}
@@ -448,64 +449,64 @@ export default function AdminPage() {
           </>
 ) })}
 
-          {Section({ title: `Kullanıcılar${users.data ? ` (${users.data.total})` : ''}`, right: <Reload onPress={users.reload} loading={users.loading} />, pad: false, children: (
+          {Section({ title: tt("Kullanıcılar{0}", users.data ? ` (${users.data.total})` : ''), right: <Reload onPress={users.reload} loading={users.loading} />, pad: false, children: (
 <>
             <View className="px-5 pb-3">
-              <TextInput value={userQuery} onChangeText={setUserQuery} placeholder="Ad ya da e-posta ara" placeholderTextColor="#8C8276" accessibilityLabel="Kullanıcı ara" className={field} />
+              <TextInput value={userQuery} onChangeText={setUserQuery} placeholder={tt("Ad ya da e-posta ara")} placeholderTextColor="#8C8276" accessibilityLabel={tt("Kullanıcı ara")} className={field} />
             </View>
             <ErrorLine text={users.error} />
-            {users.data?.users.length === 0 ? <Empty text="Eşleşen kullanıcı yok." /> : null}
+            {users.data?.users.length === 0 ? <Empty text={tt("Eşleşen kullanıcı yok.")} /> : null}
             {(users.data?.users || []).map((u, i) => (
               <View key={u.id} className={`px-5 py-3.5 border-t ${line} ${isDesktop ? 'flex-row items-center' : ''}`} style={{ gap: 12 }}>
                 <View className="flex-1">
                   <View className="flex-row items-center flex-wrap" style={{ gap: 8 }}>
                     <Text className={`text-[15px] font-semibold ${strong}`}>{u.name}</Text>
                     <Pill text={ROLE_LABEL[u.role]} tone={u.role === 'admin' ? 'brand' : u.role === 'business_owner' ? 'amber' : 'grey'} />
-                    {u.protected ? <Pill text="Ana yönetici" tone="brand" /> : null}
+                    {u.protected ? <Pill text={tt("Ana yönetici")} tone="brand" /> : null}
                     {u.google ? <Ionicons name="logo-google" size={13} color={iconColor} /> : null}
                   </View>
                   <Text className={`text-[13px] mt-0.5 ${body}`}>
                     {u.email}
-                    {u.role === 'business_owner' && u.linkedBusinessId ? ` · ${businesses.find((b) => b.id === u.linkedBusinessId)?.name || `İşletme ${u.linkedBusinessId}`}` : ''}
+                    {u.role === 'business_owner' && u.linkedBusinessId ? ` · ${businesses.find((b) => b.id === u.linkedBusinessId)?.name || tt("İşletme {0}", u.linkedBusinessId)}` : ''}
                   </Text>
                   <Text className={`text-[12px] mt-0.5 ${muted}`}>
-                    {u.appointments} randevu{u.createdAt ? ` · ${dateTime(u.createdAt)} katıldı` : ''}
+                    {u.appointments} randevu{u.createdAt ? tt(" · {0} katıldı", dateTime(u.createdAt)) : ''}
                   </Text>
                 </View>
                 {u.protected || u.id === user.id ? null : (
                   <View className="flex-row flex-wrap" style={{ gap: 8 }}>
-                    {u.role !== 'admin' ? <Button label="Yönetici yap" size="sm" variant="outline" onPress={() => confirm('Yönetici yapılsın mı?', `${u.name} (${u.email}) tüm yönetim sayfasına erişebilecek.`, 'Yönetici yap', () => grant(u.email, 'admin'))} /> : null}
-                    {u.role !== 'customer' ? <Button label="Müşteri yap" size="sm" variant="outline" onPress={() => grant(u.email, 'customer')} /> : null}
+                    {u.role !== 'admin' ? <Button label={tt("Yönetici yap")} size="sm" variant="outline" onPress={() => confirm(tt("Yönetici yapılsın mı?"), tt("{0} ({1}) tüm yönetim sayfasına erişebilecek.", u.name, u.email), tt("Yönetici yap"), () => grant(u.email, 'admin'))} /> : null}
+                    {u.role !== 'customer' ? <Button label={tt("Müşteri yap")} size="sm" variant="outline" onPress={() => grant(u.email, 'customer')} /> : null}
                     <Button
-                      label="Şifre sıfırla"
+                      label={tt("Şifre sıfırla")}
                       size="sm"
                       variant="ghost"
                       onPress={() =>
-                        confirm('Geçici şifre oluşturulsun mu?', `${u.email} hesabının mevcut şifresi geçersiz olur.`, 'Oluştur', async () => {
+                        confirm(tt("Geçici şifre oluşturulsun mu?"), tt("{0} hesabının mevcut şifresi geçersiz olur.", u.email), tt("Oluştur"), async () => {
                           try {
                             const r = await api<{ tempPassword: string }>(`/api/admin/users/${u.id}/reset-password`, { method: 'POST' });
                             showDialog({
-                              title: 'Geçici şifre',
-                              message: `${u.email}\n\n${r.tempPassword}\n\nBu şifreyi kişiye e-postayla ilet. Giriş yaptıktan sonra Profil > Hesap bölümünden değiştirebilir.`,
+                              title: tt("Geçici şifre"),
+                              message: tt("{0}\n\n{1}\n\nBu şifreyi kişiye e-postayla ilet. Giriş yaptıktan sonra Profil > Hesap bölümünden değiştirebilir.", u.email, r.tempPassword),
                               variant: 'success',
                               buttons: [
-                                { text: 'E-posta yaz', onPress: () => Linking.openURL(`mailto:${u.email}?subject=${encodeURIComponent('Bookly geçici şifren')}&body=${encodeURIComponent(`Merhaba ${u.name.split(' ')[0]},\n\nBookly hesabın için geçici şifren: ${r.tempPassword}\n\nGiriş yaptıktan sonra Profil > Hesap bölümünden yeni bir şifre belirleyebilirsin.`)}`) },
-                                { text: 'Kapat', style: 'cancel' },
+                                { text: tt("E-posta yaz"), onPress: () => Linking.openURL(`mailto:${u.email}?subject=${encodeURIComponent(tt("Bookly geçici şifren"))}&body=${encodeURIComponent(tt("Merhaba {0},\n\nBookly hesabın için geçici şifren: {1}\n\nGiriş yaptıktan sonra Profil > Hesap bölümünden yeni bir şifre belirleyebilirsin.", u.name.split(' ')[0], r.tempPassword))}`) },
+                                { text: tt("Kapat"), style: 'cancel' },
                               ],
                             });
                           } catch (e) {
-                            showToast('Yapılamadı', errText(e), 'error');
+                            showToast(tt("Yapılamadı"), errText(e), 'error');
                           }
                         })
                       }
                     />
                     <Button
-                      label="Sil"
+                      label={tt("Sil")}
                       size="sm"
                       variant="ghost"
                       onPress={() =>
-                        confirm('Hesap silinsin mi?', `${u.email} hesabı, randevuları ve yorumlarıyla birlikte silinir. Bu geri alınamaz.`, 'Sil', () =>
-                          call(() => api(`/api/admin/users/${u.id}`, { method: 'DELETE' }), 'Hesap silindi', () => {
+                        confirm(tt("Hesap silinsin mi?"), tt("{0} hesabı, randevuları ve yorumlarıyla birlikte silinir. Bu geri alınamaz.", u.email), tt("Sil"), () =>
+                          call(() => api(`/api/admin/users/${u.id}`, { method: 'DELETE' }), tt("Hesap silindi"), () => {
                             users.reload();
                             overview.reload();
                           })
@@ -522,16 +523,16 @@ export default function AdminPage() {
       ) : null}
 
       {tab === 'businesses' ? (
-        Section({ title: "İşletmeler", pad: false, children: (
+        Section({ title: tt("İşletmeler"), pad: false, children: (
 <>
           <View className="px-5 pb-3" style={{ gap: 12 }}>
             <View className="flex-row flex-wrap" style={{ gap: 8 }}>
               {(
                 [
-                  ['pending', 'Onay bekleyen'],
-                  ['new', 'Sahibi ekledi'],
-                  ['approved', 'Yayında'],
-                  ['rejected', 'Kaldırılan'],
+                  ['pending', tt("Onay bekleyen")],
+                  ['new', tt("Sahibi ekledi")],
+                  ['approved', tt("Yayında")],
+                  ['rejected', tt("Kaldırılan")],
                 ] as const
               ).map(([id, label]) => {
                 const on = bizFilter === id;
@@ -550,24 +551,24 @@ export default function AdminPage() {
                 );
               })}
             </View>
-            <TextInput value={bizSearch} onChangeText={setBizSearch} placeholder="İşletme adı, il ya da ilçe ara" placeholderTextColor="#8C8276" accessibilityLabel="İşletme ara" className={field} />
+            <TextInput value={bizSearch} onChangeText={setBizSearch} placeholder={tt("İşletme adı, il ya da ilçe ara")} placeholderTextColor="#8C8276" accessibilityLabel={tt("İşletme ara")} className={field} />
           </View>
-          {bizList.length === 0 ? <Empty text="Bu filtrede işletme yok." /> : null}
+          {bizList.length === 0 ? <Empty text={tt("Bu filtrede işletme yok.")} /> : null}
           {bizList.slice(0, 50).map((b, i) => (
             <View key={b.id} className={`border-t ${line}`}>
               <BusinessRow b={b} i={0} />
             </View>
           ))}
-          {bizList.length > 50 ? <Text className={`text-[13px] px-5 py-4 border-t ${line} ${muted}`}>İlk 50 işletme gösteriliyor ({bizList.length} sonuç). Aramayı daraltabilirsin.</Text> : null}
+          {bizList.length > 50 ? <Text className={`text-[13px] px-5 py-4 border-t ${line} ${muted}`}>{tt("İlk 50 işletme gösteriliyor (")}{bizList.length} {tt("sonuç). Aramayı daraltabilirsin.")}</Text> : null}
         </>
 ) })
       ) : null}
 
       {tab === 'appointments' ? (
-        Section({ title: `Randevular${appts.data ? ` (${appts.data.total})` : ''}`, right: <Reload onPress={appts.reload} loading={appts.loading} />, pad: false, children: (
+        Section({ title: tt("Randevular{0}", appts.data ? ` (${appts.data.total})` : ''), right: <Reload onPress={appts.reload} loading={appts.loading} />, pad: false, children: (
 <>
           <ErrorLine text={appts.error} />
-          {appts.data?.appointments.length === 0 ? <Empty text="Henüz randevu yok." /> : null}
+          {appts.data?.appointments.length === 0 ? <Empty text={tt("Henüz randevu yok.")} /> : null}
           {(appts.data?.appointments || []).map((a) => {
             const past = new Date(`${a.date}T${a.timeSlot}:00`).getTime() < Date.now();
             return (
@@ -581,23 +582,23 @@ export default function AdminPage() {
                   <View className="flex-row items-center flex-wrap" style={{ gap: 8 }}>
                     <Text className={`text-[15px] font-medium ${strong}`}>{a.businessName}</Text>
                     <Pill
-                      text={a.status === 'cancelled' ? 'İptal' : a.status === 'completed' ? 'Tamamlandı' : past ? 'Saati geçti' : 'Onaylı'}
+                      text={a.status === 'cancelled' ? tt("İptal") : a.status === 'completed' ? tt("Tamamlandı") : past ? tt("Saati geçti") : tt("Onaylı")}
                       tone={a.status === 'cancelled' ? 'grey' : a.status === 'completed' ? 'green' : past ? 'amber' : 'brand'}
                     />
                   </View>
                   <Text className={`text-[13px] mt-0.5 ${body}`}>
-                    {a.serviceName} · {a.price.toLocaleString('tr-TR')} ₺ · {a.userName || 'Silinmiş hesap'}
+                    {a.serviceName} · {a.price.toLocaleString(locale)} ₺ · {a.userName || tt("Silinmiş hesap")}
                     {a.userEmail ? ` (${a.userEmail})` : ''}
                   </Text>
                 </View>
                 {a.status === 'cancelled' || a.status === 'completed' ? null : (
                   <Button
-                    label="İptal et"
+                    label={tt("İptal et")}
                     size="sm"
                     variant="outline"
                     onPress={() =>
-                      confirm('Randevu iptal edilsin mi?', `${a.businessName} · ${formatTurkishDate(a.date)} ${a.timeSlot}`, 'İptal et', () =>
-                        call(() => api(`/api/owner/appointments/${a.id}/status`, { method: 'PUT', body: { status: 'cancelled' } }), 'Randevu iptal edildi', appts.reload)
+                      confirm(tt("Randevu iptal edilsin mi?"), `${a.businessName} · ${formatTurkishDate(a.date)} ${a.timeSlot}`, tt("İptal et"), () =>
+                        call(() => api(`/api/owner/appointments/${a.id}/status`, { method: 'PUT', body: { status: 'cancelled' } }), tt("Randevu iptal edildi"), appts.reload)
                       )
                     }
                   />
@@ -610,17 +611,17 @@ export default function AdminPage() {
       ) : null}
 
       {tab === 'reviews' ? (
-        Section({ title: "Yorumlar", right: <Reload onPress={reviews.reload} loading={reviews.loading} />, pad: false, children: (
+        Section({ title: tt("Yorumlar"), right: <Reload onPress={reviews.reload} loading={reviews.loading} />, pad: false, children: (
 <>
           <ErrorLine text={reviews.error} />
-          {reviews.data?.reviews.length === 0 ? <Empty text="Kullanıcıların yazdığı yorum yok." /> : null}
+          {reviews.data?.reviews.length === 0 ? <Empty text={tt("Kullanıcıların yazdığı yorum yok.")} /> : null}
           {[...(reviews.data?.reviews || [])].reverse().map((r) => {
             const biz = businesses.find((b) => b.id === r.businessId);
             return (
               <View key={r.id} className={`px-5 py-3.5 border-t ${line} ${isDesktop ? 'flex-row items-start' : ''}`} style={{ gap: 12 }}>
                 <View className="flex-1">
                   <View className="flex-row items-center flex-wrap" style={{ gap: 8 }}>
-                    <Text className={`text-[15px] font-semibold ${strong}`}>{biz?.name || `İşletme ${r.businessId}`}</Text>
+                    <Text className={`text-[15px] font-semibold ${strong}`}>{biz?.name || tt("İşletme {0}", r.businessId)}</Text>
                     <View className="flex-row" style={{ gap: 1 }}>
                       {[1, 2, 3, 4, 5].map((n) => (
                         <Ionicons key={n} name={n <= r.rating ? 'star' : 'star-outline'} size={12} color="#C2410C" />
@@ -635,14 +636,14 @@ export default function AdminPage() {
                   </Text>
                 </View>
                 <View className="flex-row" style={{ gap: 8 }}>
-                  {biz ? <Button label="Sayfa" size="sm" variant="ghost" onPress={() => router.push(`/business/${biz.id}` as any)} /> : null}
+                  {biz ? <Button label={tt("Sayfa")} size="sm" variant="ghost" onPress={() => router.push(`/business/${biz.id}` as any)} /> : null}
                   <Button
-                    label="Kaldır"
+                    label={tt("Kaldır")}
                     size="sm"
                     variant="outline"
                     onPress={() =>
-                      confirm('Yorum kaldırılsın mı?', 'Yorum işletme sayfasından silinir ve puan yeniden hesaplanır.', 'Kaldır', () =>
-                        call(() => api(`/api/admin/reviews/${r.id}`, { method: 'DELETE' }), 'Yorum kaldırıldı', () => {
+                      confirm(tt("Yorum kaldırılsın mı?"), tt("Yorum işletme sayfasından silinir ve puan yeniden hesaplanır."), tt("Kaldır"), () =>
+                        call(() => api(`/api/admin/reviews/${r.id}`, { method: 'DELETE' }), tt("Yorum kaldırıldı"), () => {
                           reviews.reload();
                           refreshBusinessState();
                         })
@@ -658,35 +659,35 @@ export default function AdminPage() {
       ) : null}
 
       {tab === 'messages' ? (
-        Section({ title: "İletişim formu", right: <Reload onPress={messages.reload} loading={messages.loading} />, pad: false, children: (
+        Section({ title: tt("İletişim formu"), right: <Reload onPress={messages.reload} loading={messages.loading} />, pad: false, children: (
 <>
           <ErrorLine text={messages.error} />
-          {messages.data?.messages.length === 0 ? <Empty text="Gelen mesaj yok." /> : null}
+          {messages.data?.messages.length === 0 ? <Empty text={tt("Gelen mesaj yok.")} /> : null}
           {(messages.data?.messages || []).map((m) => (
             <View key={m.id} className={`px-5 py-4 border-t ${line}`}>
               <View className="flex-row items-center flex-wrap" style={{ gap: 8 }}>
                 <Text className={`text-[15px] font-semibold ${strong}`}>{m.name}</Text>
-                {m.status !== 'read' ? <Pill text="Yeni" tone="brand" /> : null}
+                {m.status !== 'read' ? <Pill text={tt("Yeni")} tone="brand" /> : null}
                 <Pill text={m.topic} tone="grey" />
                 <Text className={`text-[12px] ${muted}`}>{dateTime(m.createdAt)}</Text>
               </View>
-              <Pressable onPress={() => Linking.openURL(`mailto:${m.email}?subject=${encodeURIComponent(`Bookly: ${m.topic}`)}`)} accessibilityRole="link">
+              <Pressable onPress={() => Linking.openURL(`mailto:${m.email}?subject=${encodeURIComponent(tt("Bookly: {0}", m.topic))}`)} accessibilityRole="link">
                 <Text className={`text-[13px] mt-0.5 underline ${body}`}>{m.email}</Text>
               </Pressable>
               <Text className={`text-[14px] leading-6 mt-2 ${body}`}>{m.message}</Text>
               <View className="flex-row flex-wrap mt-3" style={{ gap: 8 }}>
-                <Button label="Yanıtla" size="sm" icon="mail-outline" variant="outline" onPress={() => Linking.openURL(`mailto:${m.email}?subject=${encodeURIComponent(`Bookly: ${m.topic}`)}`)} />
+                <Button label={tt("Yanıtla")} size="sm" icon="mail-outline" variant="outline" onPress={() => Linking.openURL(`mailto:${m.email}?subject=${encodeURIComponent(tt("Bookly: {0}", m.topic))}`)} />
                 <Button
-                  label={m.status === 'read' ? 'Okunmadı yap' : 'Okundu'}
+                  label={m.status === 'read' ? tt("Okunmadı yap") : tt("Okundu")}
                   size="sm"
                   variant="ghost"
-                  onPress={() => call(() => api(`/api/admin/contact-messages/${m.id}`, { method: 'PUT', body: { status: m.status === 'read' ? 'new' : 'read' } }), 'Güncellendi', () => { messages.reload(); overview.reload(); })}
+                  onPress={() => call(() => api(`/api/admin/contact-messages/${m.id}`, { method: 'PUT', body: { status: m.status === 'read' ? 'new' : 'read' } }), tt("Güncellendi"), () => { messages.reload(); overview.reload(); })}
                 />
                 <Button
-                  label="Sil"
+                  label={tt("Sil")}
                   size="sm"
                   variant="ghost"
-                  onPress={() => confirm('Mesaj silinsin mi?', `${m.name} adlı kişinin mesajı silinir.`, 'Sil', () => call(() => api(`/api/admin/contact-messages/${m.id}`, { method: 'DELETE' }), 'Mesaj silindi', () => { messages.reload(); overview.reload(); }))}
+                  onPress={() => confirm(tt("Mesaj silinsin mi?"), tt("{0} adlı kişinin mesajı silinir.", m.name), tt("Sil"), () => call(() => api(`/api/admin/contact-messages/${m.id}`, { method: 'DELETE' }), tt("Mesaj silindi"), () => { messages.reload(); overview.reload(); }))}
                 />
               </View>
             </View>

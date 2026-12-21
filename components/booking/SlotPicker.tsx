@@ -4,6 +4,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useTheme } from '@/context/ThemeContext';
 import { api } from '@/utils/api';
 import { buildSlots, type Busy } from '@/utils/slots';
+import { tt, locale } from '@/utils/i18n';
 
 type Props = {
   businessId: string;
@@ -75,14 +76,14 @@ export function SlotPicker({ businessId, workingHours, durationMinutes, date, ti
               disabled={disabled}
               accessibilityRole="radio"
               accessibilityState={{ checked: on, disabled }}
-              accessibilityLabel={`${dt.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' })}${!d.open ? ', kapalı' : d.slots.length === 0 ? ', dolu' : ''}`}
+              accessibilityLabel={`${dt.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })}${!d.open ? tt(", kapalı") : d.slots.length === 0 ? tt(", dolu") : ''}`}
               className={`w-[64px] py-2.5 rounded-xl border items-center ${
                 on ? (isDark ? 'bg-white border-white' : 'bg-ink-950 border-ink-950') : isDark ? 'border-ink-700' : 'border-ink-200 bg-white'
               } ${disabled ? 'opacity-40' : ''}`}
             >
-              <Text className={`text-[12px] ${on ? (isDark ? 'text-ink-600' : 'text-ink-300') : muted}`}>{dt.toLocaleDateString('tr-TR', { weekday: 'short' })}</Text>
+              <Text className={`text-[12px] ${on ? (isDark ? 'text-ink-600' : 'text-ink-300') : muted}`}>{dt.toLocaleDateString(locale, { weekday: 'short' })}</Text>
               <Text className={`text-[18px] font-semibold tabular-nums ${on ? (isDark ? 'text-ink-950' : 'text-white') : strong}`}>{dt.getDate()}</Text>
-              <Text className={`text-[11px] ${on ? (isDark ? 'text-ink-600' : 'text-ink-300') : muted}`}>{!d.open ? 'Kapalı' : d.slots.length === 0 ? 'Dolu' : dt.toLocaleDateString('tr-TR', { month: 'short' })}</Text>
+              <Text className={`text-[11px] ${on ? (isDark ? 'text-ink-600' : 'text-ink-300') : muted}`}>{!d.open ? tt("Kapalı") : d.slots.length === 0 ? tt("Dolu") : dt.toLocaleDateString(locale, { month: 'short' })}</Text>
             </Pressable>
           );
         })}
@@ -105,7 +106,7 @@ export function SlotPicker({ businessId, workingHours, durationMinutes, date, ti
             </Pressable>
           );
         })}
-        {loaded && selected && selected.slots.length === 0 ? <Text className={`text-[14px] ${muted}`}>Bu gün için boş saat kalmadı. Başka bir gün seç.</Text> : null}
+        {loaded && selected && selected.slots.length === 0 ? <Text className={`text-[14px] ${muted}`}>{tt("Bu gün için boş saat kalmadı. Başka bir gün seç.")}</Text> : null}
       </View>
     </View>
   );

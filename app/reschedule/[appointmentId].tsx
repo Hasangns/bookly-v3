@@ -10,6 +10,7 @@ import { useBooking } from '@/context/BookingContext';
 import { useFeedback } from '@/context/FeedbackContext';
 import { useTheme } from '@/context/ThemeContext';
 import { canCustomerChange, formatTurkishDate } from '@/utils/dates';
+import { tt } from '@/utils/i18n';
 
 /** Randevunun gününü ve saatini değiştir. */
 export default function ReschedulePage() {
@@ -29,10 +30,10 @@ export default function ReschedulePage() {
 
   if (!apt || !business) {
     return (
-      <PageShell title="Saati değiştir" heading="Randevu bulunamadı" lead="Bu randevu hesabında görünmüyor. Randevularım sayfasından kontrol edebilirsin.">
-        <Seo title="Saati değiştir" noindex />
+      <PageShell title={tt("Saati değiştir")} heading={tt("Randevu bulunamadı")} lead={tt("Bu randevu hesabında görünmüyor. Randevularım sayfasından kontrol edebilirsin.")}>
+        <Seo title={tt("Saati değiştir")} noindex />
         <View className="flex-row mt-8">
-          <Button label="Randevularım" variant="dark" onPress={() => router.replace('/(tabs)/bookings')} />
+          <Button label={tt("Randevularım")} variant="dark" onPress={() => router.replace('/(tabs)/bookings')} />
         </View>
       </PageShell>
     );
@@ -46,18 +47,18 @@ export default function ReschedulePage() {
     setSaving(true);
     const res = await moveAppointment(apt.id, date, time);
     setSaving(false);
-    if (!res.ok) return showToast('Değiştirilemedi', res.message, 'error');
-    showToast('Randevun güncellendi', `${formatTurkishDate(date)} ${time}`, 'success');
+    if (!res.ok) return showToast(tt("Değiştirilemedi"), res.message, 'error');
+    showToast(tt("Randevun güncellendi"), `${formatTurkishDate(date)} ${time}`, 'success');
     router.replace('/(tabs)/bookings');
   };
 
   return (
-    <PageShell title="Saati değiştir" heading="Saati değiştir" lead={`${business.name} · ${apt.serviceName}. Şu anki randevun: ${formatTurkishDate(apt.date)} ${apt.timeSlot}.`}>
-      <Seo title="Saati değiştir" noindex />
+    <PageShell title={tt("Saati değiştir")} heading={tt("Saati değiştir")} lead={tt("{0} · {1}. Şu anki randevun: {2} {3}.", business.name, apt.serviceName, formatTurkishDate(apt.date), apt.timeSlot)}>
+      <Seo title={tt("Saati değiştir")} noindex />
       {locked ? (
         <View className={`rounded-xl border p-4 mt-8 ${isDark ? 'bg-amber-500/10 border-amber-500/30' : 'bg-amber-50 border-amber-200'}`}>
           <Text className={`text-[14px] leading-5 ${strong}`}>
-            Randevuna 2 saatten az kaldığı için saati buradan değiştiremezsin. {business.phone ? `İşletmeyi ara: ${business.phone}` : 'İşletmeye mesaj gönderebilirsin.'}
+            {tt("Randevuna 2 saatten az kaldığı için saati buradan değiştiremezsin.")}{" "}{business.phone ? tt("İşletmeyi ara: {0}", business.phone) : tt("İşletmeye mesaj gönderebilirsin.")}
           </Text>
         </View>
       ) : (
@@ -76,10 +77,10 @@ export default function ReschedulePage() {
               }}
             />
           </View>
-          <Text className={`text-[13px] mt-3 ${muted}`}>Randevudan 2 saat öncesine kadar ücretsiz değiştirebilirsin.</Text>
+          <Text className={`text-[13px] mt-3 ${muted}`}>{tt("Randevudan 2 saat öncesine kadar ücretsiz değiştirebilirsin.")}</Text>
           <View className="flex-row mt-6" style={{ gap: 10 }}>
-            <Button label={time && date ? `${formatTurkishDate(date)} ${time} olarak kaydet` : 'Yeni saat seç'} disabled={!time || !date} loading={saving} onPress={save} />
-            <Button label="Vazgeç" variant="outline" onPress={() => router.back()} />
+            <Button label={time && date ? tt("{0} {1} olarak kaydet", formatTurkishDate(date), time) : tt("Yeni saat seç")} disabled={!time || !date} loading={saving} onPress={save} />
+            <Button label={tt("Vazgeç")} variant="outline" onPress={() => router.back()} />
           </View>
         </>
       )}

@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useRef, useCallback } from 
 import { Animated, Modal, Platform, Pressable, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/context/ThemeContext';
+import { tt } from '@/utils/i18n';
 
 export type FeedbackVariant = 'success' | 'error' | 'warning' | 'info';
 
@@ -130,7 +131,7 @@ export function FeedbackProvider({ children }: { children: React.ReactNode }) {
   const dialogButtons: DialogButton[] =
     dialog?.buttons && dialog.buttons.length > 0
       ? dialog.buttons
-      : [{ text: 'Tamam', style: 'default' }];
+      : [{ text: tt("Tamam"), style: 'default' }];
 
   return (
     <FeedbackContext.Provider value={{ showToast, showDialog }}>
@@ -188,7 +189,7 @@ export function FeedbackProvider({ children }: { children: React.ReactNode }) {
         >
           <Pressable
             style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
-            accessibilityLabel="Kapat"
+            accessibilityLabel={tt("Kapat")}
             onPress={() => {
               const cancelBtn = dialogButtons.find((b) => b.style === 'cancel');
               if (cancelBtn) handleDialogButtonPress(cancelBtn);

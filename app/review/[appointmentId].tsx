@@ -10,9 +10,10 @@ import { CoverImage } from '@/components/ui/CoverImage';
 import { useBooking } from '@/context/BookingContext';
 import { useFeedback } from '@/context/FeedbackContext';
 import { useTheme } from '@/context/ThemeContext';
+import { tt } from '@/utils/i18n';
 
-const LABELS = ['', 'Çok kötü', 'Kötü', 'İdare eder', 'İyi', 'Çok iyi'];
-const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+const LABELS = ['', tt("Çok kötü"), tt("Kötü"), tt("İdare eder"), tt("İyi"), tt("Çok iyi")];
+const MONTHS = [tt("Ocak"), tt("Şubat"), tt("Mart"), tt("Nisan"), tt("Mayıs"), tt("Haziran"), tt("Temmuz"), tt("Ağustos"), tt("Eylül"), tt("Ekim"), tt("Kasım"), tt("Aralık")];
 
 export default function ReviewScreen() {
   const { appointmentId } = useLocalSearchParams<{ appointmentId: string }>();
@@ -35,34 +36,34 @@ export default function ReviewScreen() {
   const card = isDark ? 'bg-ink-900 border-ink-800' : 'bg-white border-ink-200';
 
   const blocked = !user.isLoggedIn
-    ? 'Yorum yazmak için giriş yapmalısın.'
+    ? tt("Yorum yazmak için giriş yapmalısın.")
     : !apt
-      ? 'Bu randevu bulunamadı.'
+      ? tt("Bu randevu bulunamadı.")
       : apt.status === 'cancelled'
-        ? 'İptal edilen randevular değerlendirilemez.'
+        ? tt("İptal edilen randevular değerlendirilemez.")
         : !happened
-          ? 'Yorumunu randevundan sonra yazabilirsin.'
+          ? tt("Yorumunu randevundan sonra yazabilirsin.")
           : already
-            ? 'Bu randevu için yorumunu zaten yazdın. Teşekkürler!'
+            ? tt("Bu randevu için yorumunu zaten yazdın. Teşekkürler!")
             : '';
 
   const send = async () => {
-    if (!rating) return setError('Bir puan seç.');
-    if (comment.trim().length < 10) return setError('Yorumun en az 10 karakter olsun.');
+    if (!rating) return setError(tt("Bir puan seç."));
+    if (comment.trim().length < 10) return setError(tt("Yorumun en az 10 karakter olsun."));
     setError('');
     setSending(true);
     const res = await submitReview(appointmentId!, rating, comment.trim());
     setSending(false);
     if (!res.ok) return setError(res.message);
-    showToast('Yorumun yayınlandı', 'İşletme sayfasında herkes görebilir.', 'success');
+    showToast(tt("Yorumun yayınlandı"), tt("İşletme sayfasında herkes görebilir."), 'success');
     router.replace(`/business/${apt!.businessId}` as any);
   };
 
   const [y, m, d] = (apt?.date || '').split('-').map(Number);
 
   return (
-    <PageShell title="Değerlendir" heading="Hizmetini değerlendir" lead="Yorumun işletme sayfasında adının baş harfiyle görünür ve diğer müşterilere yol gösterir.">
-      <Seo title="Hizmetini değerlendir" path={`/review/${appointmentId}`} noindex />
+    <PageShell title={tt("Değerlendir")} heading={tt("Hizmetini değerlendir")} lead={tt("Yorumun işletme sayfasında adının baş harfiyle görünür ve diğer müşterilere yol gösterir.")}>
+      <Seo title={tt("Hizmetini değerlendir")} path={`/review/${appointmentId}`} noindex />
       {apt ? (
         <View className={`mt-8 rounded-xl border p-4 flex-row items-center ${card}`} style={{ gap: 14 }}>
           <CoverImage uri={business?.imageUrl || apt.businessImage} categoryId={business?.categoryId} className="h-16 w-16 rounded-lg" iconSize={22} />
@@ -87,17 +88,17 @@ export default function ReviewScreen() {
           <Text className={`text-base leading-7 ${body}`}>{blocked}</Text>
           <View className="flex-row" style={{ gap: 10 }}>
             {!user.isLoggedIn ? (
-              <Button label="Giriş yap" variant="dark" onPress={() => router.push('/auth/modal?mode=login' as any)} />
+              <Button label={tt("Giriş yap")} variant="dark" onPress={() => router.push('/auth/modal?mode=login' as any)} />
             ) : (
-              <Button label="Randevularıma dön" variant="dark" onPress={() => router.push('/(tabs)/bookings' as any)} />
+              <Button label={tt("Randevularıma dön")} variant="dark" onPress={() => router.push('/(tabs)/bookings' as any)} />
             )}
-            {apt ? <Button label="İşletme sayfası" variant="outline" onPress={() => router.push(`/business/${apt.businessId}` as any)} /> : null}
+            {apt ? <Button label={tt("İşletme sayfası")} variant="outline" onPress={() => router.push(`/business/${apt.businessId}` as any)} /> : null}
           </View>
         </View>
       ) : (
         <View className="mt-8" style={{ gap: 22 }}>
           <View>
-            <Text className={`text-sm font-semibold mb-3 ${isDark ? 'text-ink-100' : 'text-ink-900'}`}>Puanın</Text>
+            <Text className={`text-sm font-semibold mb-3 ${isDark ? 'text-ink-100' : 'text-ink-900'}`}>{tt("Puanın")}</Text>
             <View className="flex-row items-center" style={{ gap: 6 }} accessibilityRole="radiogroup">
               {[1, 2, 3, 4, 5].map((n) => (
                 <Pressable
@@ -105,7 +106,7 @@ export default function ReviewScreen() {
                   onPress={() => setRating(n)}
                   accessibilityRole="radio"
                   accessibilityState={{ checked: rating === n }}
-                  accessibilityLabel={`${n} yıldız, ${LABELS[n]}`}
+                  accessibilityLabel={tt("{0} yıldız, {1}", n, LABELS[n])}
                   className="p-1"
                 >
                   <Ionicons name={n <= rating ? 'star' : 'star-outline'} size={34} color={n <= rating ? '#F59E0B' : isDark ? '#655C52' : '#CBC1B4'} />
@@ -117,7 +118,7 @@ export default function ReviewScreen() {
 
           <View>
             <Text nativeID="review-label" className={`text-sm font-semibold mb-2 ${isDark ? 'text-ink-100' : 'text-ink-900'}`}>
-              Yorumun
+              {tt("Yorumun")}
             </Text>
             <TextInput
               value={comment}
@@ -126,7 +127,7 @@ export default function ReviewScreen() {
               numberOfLines={6}
               textAlignVertical="top"
               accessibilityLabelledBy="review-label"
-              placeholder="Hizmet nasıldı? Randevu saatine uyuldu mu, ortam nasıldı?"
+              placeholder={tt("Hizmet nasıldı? Randevu saatine uyuldu mu, ortam nasıldı?")}
               placeholderTextColor="#8C8276"
               className={`rounded-lg border px-4 py-3 text-[15px] min-h-[160px] ${isDark ? 'bg-ink-900 border-ink-700 text-white' : 'bg-white border-ink-300 text-ink-950'}`}
             />
@@ -136,9 +137,9 @@ export default function ReviewScreen() {
           {error ? <Text className={`text-[14px] ${isDark ? 'text-red-400' : 'text-red-700'}`}>{error}</Text> : null}
 
           <View className="flex-row items-center flex-wrap" style={{ gap: 12 }}>
-            <Button label="Yorumu yayınla" size="lg" loading={sending} onPress={send} />
+            <Button label={tt("Yorumu yayınla")} size="lg" loading={sending} onPress={send} />
             <Text className={`text-[13px] flex-1 ${muted}`} style={{ minWidth: 220 }}>
-              Hakaret, kişisel bilgi ya da reklam içeren yorumlar yönetici tarafından kaldırılır.
+              {tt("Hakaret, kişisel bilgi ya da reklam içeren yorumlar yönetici tarafından kaldırılır.")}
             </Text>
           </View>
         </View>

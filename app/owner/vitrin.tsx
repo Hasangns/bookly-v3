@@ -14,6 +14,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { useResponsive } from '@/hooks/useResponsive';
 import type { BusinessService, StaffMember } from '@/types';
 import { canPickImage, pickImage } from '@/utils/pickImage';
+import { tt } from '@/utils/i18n';
 
 /** İşletme sahibinin vitrin düzenleyicisi: düzen, fotoğraflar, bilgiler, hizmetler ve ekip. */
 export default function StorefrontEditor() {
@@ -70,11 +71,11 @@ export default function StorefrontEditor() {
 
   if (!allowed || !business) {
     return (
-      <PageShell title="Vitrin" heading="Vitrin düzenleyici" lead="Bu sayfayı işletme sahipleri kullanır.">
-        <Seo title="Vitrin" noindex />
+      <PageShell title={tt("Vitrin")} heading={tt("Vitrin düzenleyici")} lead={tt("Bu sayfayı işletme sahipleri kullanır.")}>
+        <Seo title={tt("Vitrin")} noindex />
         <View className="flex-row mt-8" style={{ gap: 10 }}>
-          {user.isLoggedIn ? null : <Button label="Giriş yap" variant="dark" onPress={() => router.push('/auth/modal?mode=login' as any)} />}
-          <Button label="İşletmeler için" variant="outline" onPress={() => router.push('/isletmeler-icin' as any)} />
+          {user.isLoggedIn ? null : <Button label={tt("Giriş yap")} variant="dark" onPress={() => router.push('/auth/modal?mode=login' as any)} />}
+          <Button label={tt("İşletmeler için")} variant="outline" onPress={() => router.push('/isletmeler-icin' as any)} />
         </View>
       </PageShell>
     );
@@ -109,7 +110,7 @@ export default function StorefrontEditor() {
     setUploading(true);
     const res = await uploadBusinessPhoto(dataUrl);
     setUploading(false);
-    if (!res.ok || !res.url) return showToast('Fotoğraf yüklenemedi', res.message, 'error');
+    if (!res.ok || !res.url) return showToast(tt("Fotoğraf yüklenemedi"), res.message, 'error');
     setPhotos((p) => [...p, res.url!].slice(0, 13));
     touch();
   };
@@ -124,7 +125,7 @@ export default function StorefrontEditor() {
 
   const save = async () => {
     const cleanServices = services.filter((s) => s.name.trim());
-    if (!info.name.trim()) return showToast('İşletme adı boş olamaz', undefined, 'error');
+    if (!info.name.trim()) return showToast(tt("İşletme adı boş olamaz"), undefined, 'error');
     setSaving(true);
     const res = await saveBusiness(business.id, {
       ...info,
@@ -135,9 +136,9 @@ export default function StorefrontEditor() {
       staffList: staff.filter((s) => s.name.trim()),
     });
     setSaving(false);
-    if (!res.ok) return showToast('Kaydedilemedi', res.message, 'error');
+    if (!res.ok) return showToast(tt("Kaydedilemedi"), res.message, 'error');
     setDirty(false);
-    showToast('Vitrin güncellendi', 'Değişiklikler işletme sayfanda herkese görünüyor.', 'success');
+    showToast(tt("Vitrin güncellendi"), tt("Değişiklikler işletme sayfanda herkese görünüyor."), 'success');
   };
 
   const Box = ({ title, hint, children, right }: { title: string; hint?: string; children: React.ReactNode; right?: React.ReactNode }) => (
@@ -171,35 +172,35 @@ export default function StorefrontEditor() {
 
   return (
     <PageShell
-      title="Vitrin"
+      title={tt("Vitrin")}
       width="wide"
-      heading="Vitrinini düzenle"
-      lead="İşletme sayfanda müşterilerin ne göreceğini ve hangi sırayla göreceğini sen belirlersin. Kaydedince değişiklikler herkese görünür."
+      heading={tt("Vitrinini düzenle")}
+      lead={tt("İşletme sayfanda müşterilerin ne göreceğini ve hangi sırayla göreceğini sen belirlersin. Kaydedince değişiklikler herkese görünür.")}
       above={
         <View className="flex-row items-center flex-wrap mb-4" style={{ gap: 10 }}>
           <Link href="/owner/dashboard" className={`text-[14px] underline ${body}`}>
-            İşletme paneli
+            {tt("İşletme paneli")}
           </Link>
           <Text className={muted}>/</Text>
           <Text className={`text-[14px] ${body}`}>{business.name}</Text>
           <View className={`px-2.5 py-1 rounded-full ${status === 'approved' ? 'bg-emerald-600/15' : 'bg-amber-500/15'}`}>
             <Text className={`text-[12px] font-semibold ${status === 'approved' ? 'text-emerald-700' : 'text-amber-700'}`}>
-              {status === 'approved' ? 'Yayında' : status === 'rejected' ? 'Yayından kaldırıldı' : 'Onay bekliyor'}
+              {status === 'approved' ? tt("Yayında") : status === 'rejected' ? tt("Yayından kaldırıldı") : tt("Onay bekliyor")}
             </Text>
           </View>
         </View>
       }
     >
-      <Seo title="Vitrini düzenle" noindex />
+      <Seo title={tt("Vitrini düzenle")} noindex />
 
       <View className="flex-row flex-wrap mt-6" style={{ gap: 10 }}>
-        <Button label={dirty ? 'Değişiklikleri kaydet' : 'Kaydedildi'} icon={dirty ? 'save-outline' : 'checkmark'} loading={saving} disabled={!dirty} onPress={save} />
-        <Button label="Sayfamı gör" variant="outline" iconRight="open-outline" onPress={() => router.push(`/business/${business.id}` as any)} />
+        <Button label={dirty ? tt("Değişiklikleri kaydet") : tt("Kaydedildi")} icon={dirty ? 'save-outline' : 'checkmark'} loading={saving} disabled={!dirty} onPress={save} />
+        <Button label={tt("Sayfamı gör")} variant="outline" iconRight="open-outline" onPress={() => router.push(`/business/${business.id}` as any)} />
       </View>
 
       <View className={isDesktop ? 'flex-row items-start' : ''} style={{ gap: 24 }}>
         <View className={isDesktop ? 'flex-[3]' : ''}>
-          {Box({ title: "Hazır düzenler", hint: "Nereden başlayacağını bilmiyorsan birini seç; sonra istediğin gibi değiştirebilirsin.", children: (
+          {Box({ title: tt("Hazır düzenler"), hint: tt("Nereden başlayacağını bilmiyorsan birini seç; sonra istediğin gibi değiştirebilirsin."), children: (
 <>
             <View className="flex-row flex-wrap -m-1.5">
               {TEMPLATES.map((t) => {
@@ -229,7 +230,7 @@ export default function StorefrontEditor() {
           </>
 ) })}
 
-          {Box({ title: "Bölümlerin sırası", hint: "Okla yukarı-aşağı taşı, gözle gizle ya da göster. Başlık, puan ve randevu kartı her zaman görünür.", children: (
+          {Box({ title: tt("Bölümlerin sırası"), hint: tt("Okla yukarı-aşağı taşı, gözle gizle ya da göster. Başlık, puan ve randevu kartı her zaman görünür."), children: (
 <>
             <View style={{ gap: 8 }}>
               {order.map((id, i) => {
@@ -241,11 +242,11 @@ export default function StorefrontEditor() {
                     <Ionicons name={sec.icon as any} size={18} color={iconColor} />
                     <View className="flex-1">
                       <Text className={`text-[15px] font-medium ${strong}`}>{sec.label}</Text>
-                      <Text className={`text-[12px] ${muted}`}>{off ? 'Gizli' : sec.hint}</Text>
+                      <Text className={`text-[12px] ${muted}`}>{off ? tt("Gizli") : sec.hint}</Text>
                     </View>
-                    <IconBtn icon="arrow-up" label={`${sec.label} yukarı`} disabled={i === 0} onPress={() => move(i, -1)} />
-                    <IconBtn icon="arrow-down" label={`${sec.label} aşağı`} disabled={i === order.length - 1} onPress={() => move(i, 1)} />
-                    <IconBtn icon={off ? 'eye-off-outline' : 'eye-outline'} label={off ? `${sec.label} göster` : `${sec.label} gizle`} onPress={() => toggle(id)} />
+                    <IconBtn icon="arrow-up" label={tt("{0} yukarı", sec.label)} disabled={i === 0} onPress={() => move(i, -1)} />
+                    <IconBtn icon="arrow-down" label={tt("{0} aşağı", sec.label)} disabled={i === order.length - 1} onPress={() => move(i, 1)} />
+                    <IconBtn icon={off ? 'eye-off-outline' : 'eye-outline'} label={off ? tt("{0} göster", sec.label) : tt("{0} gizle", sec.label)} onPress={() => toggle(id)} />
                   </View>
                 );
               })}
@@ -260,14 +261,14 @@ export default function StorefrontEditor() {
               accessibilityRole="button"
               className="mt-3 self-start"
             >
-              <Text className={`text-[13px] underline ${body}`}>Varsayılan sıraya dön</Text>
+              <Text className={`text-[13px] underline ${body}`}>{tt("Varsayılan sıraya dön")}</Text>
             </Pressable>
           </>
 ) })}
 
-          {Box({ title: "Fotoğraflar", hint: "İlk fotoğraf kapak olur. En fazla 13 fotoğraf; JPG, PNG ya da WebP.", right: canPickImage ? <Button label="Fotoğraf ekle" icon="add" size="sm" variant="outline" loading={uploading} disabled={photos.length >= 13} onPress={addPhoto} /> : null, children: (
+          {Box({ title: tt("Fotoğraflar"), hint: tt("İlk fotoğraf kapak olur. En fazla 13 fotoğraf; JPG, PNG ya da WebP."), right: canPickImage ? <Button label={tt("Fotoğraf ekle")} icon="add" size="sm" variant="outline" loading={uploading} disabled={photos.length >= 13} onPress={addPhoto} /> : null, children: (
 <>
-            {!canPickImage ? <Text className={`text-[14px] mb-3 ${muted}`}>Fotoğraf yüklemek için siteyi bir tarayıcıdan aç.</Text> : null}
+            {!canPickImage ? <Text className={`text-[14px] mb-3 ${muted}`}>{tt("Fotoğraf yüklemek için siteyi bir tarayıcıdan aç.")}</Text> : null}
             <View className="flex-row flex-wrap -m-1.5">
               {photos.map((u, i) => (
                 <View key={`${u}-${i}`} className="p-1.5" style={{ width: isDesktop ? '33.33%' : '50%' }}>
@@ -275,17 +276,17 @@ export default function StorefrontEditor() {
                     <CoverImage uri={u} categoryId={business.categoryId} className="w-full" style={{ aspectRatio: 4 / 3 }} iconSize={24} />
                     {i === 0 ? (
                       <View className="absolute top-2 left-2 px-2 py-0.5 rounded bg-ink-950/80">
-                        <Text className="text-[11px] font-semibold text-white">Kapak</Text>
+                        <Text className="text-[11px] font-semibold text-white">{tt("Kapak")}</Text>
                       </View>
                     ) : null}
                   </View>
                   <View className="flex-row mt-1.5" style={{ gap: 6 }}>
-                    <IconBtn icon="arrow-back" label="Sola taşı" disabled={i === 0} onPress={() => movePhoto(i, -1)} />
-                    <IconBtn icon="arrow-forward" label="Sağa taşı" disabled={i === photos.length - 1} onPress={() => movePhoto(i, 1)} />
+                    <IconBtn icon="arrow-back" label={tt("Sola taşı")} disabled={i === 0} onPress={() => movePhoto(i, -1)} />
+                    <IconBtn icon="arrow-forward" label={tt("Sağa taşı")} disabled={i === photos.length - 1} onPress={() => movePhoto(i, 1)} />
                     <View className="flex-1" />
                     <IconBtn
                       icon="trash-outline"
-                      label="Fotoğrafı kaldır"
+                      label={tt("Fotoğrafı kaldır")}
                       onPress={() => {
                         setPhotos((p) => p.filter((_, k) => k !== i));
                         touch();
@@ -295,23 +296,23 @@ export default function StorefrontEditor() {
                 </View>
               ))}
             </View>
-            {photos.length === 0 ? <Text className={`text-[14px] ${muted}`}>Henüz fotoğraf yok. Kapak fotoğrafı eklemen müşteri ilgisini çok artırır.</Text> : null}
+            {photos.length === 0 ? <Text className={`text-[14px] ${muted}`}>{tt("Henüz fotoğraf yok. Kapak fotoğrafı eklemen müşteri ilgisini çok artırır.")}</Text> : null}
           </>
 ) })}
         </View>
 
         <View className={isDesktop ? 'flex-[2]' : ''}>
-          {Box({ title: "İşletme bilgileri", children: (
+          {Box({ title: tt("İşletme bilgileri"), children: (
 <>
             <View style={{ gap: 14 }}>
               {(
                 [
-                  ['name', 'İşletme adı', false],
-                  ['promoText', 'Duyuru (sayfanın en üstünde görünür)', false],
-                  ['workingHours', 'Çalışma saatleri', false],
-                  ['phone', 'Telefon', false],
-                  ['address', 'Adres', false],
-                  ['aboutText', 'Hakkında', true],
+                  ['name', tt("İşletme adı"), false],
+                  ['promoText', tt("Duyuru (sayfanın en üstünde görünür)"), false],
+                  ['workingHours', tt("Çalışma saatleri"), false],
+                  ['phone', tt("Telefon"), false],
+                  ['address', tt("Adres"), false],
+                  ['aboutText', tt("Hakkında"), true],
                 ] as const
               ).map(([key, title, multi]) => (
                 <View key={key}>
@@ -334,9 +335,9 @@ export default function StorefrontEditor() {
           </>
 ) })}
 
-          {Box({ title: "Hizmetler ve fiyatlar", right: 
+          {Box({ title: tt("Hizmetler ve fiyatlar"), right: 
               <Button
-                label="Ekle"
+                label={tt("Ekle")}
                 icon="add"
                 size="sm"
                 variant="outline"
@@ -353,9 +354,9 @@ export default function StorefrontEditor() {
                   <View className="flex-row items-center" style={{ gap: 8 }}>
                     <TextInput
                       value={sv.name}
-                      placeholder="Hizmet adı"
+                      placeholder={tt("Hizmet adı")}
                       placeholderTextColor="#8C8276"
-                      accessibilityLabel="Hizmet adı"
+                      accessibilityLabel={tt("Hizmet adı")}
                       onChangeText={(v) => {
                         setServices((s) => s.map((x, k) => (k === i ? { ...x, name: v } : x)));
                         touch();
@@ -364,7 +365,7 @@ export default function StorefrontEditor() {
                     />
                     <IconBtn
                       icon="trash-outline"
-                      label="Hizmeti sil"
+                      label={tt("Hizmeti sil")}
                       onPress={() => {
                         setServices((s) => s.filter((_, k) => k !== i));
                         touch();
@@ -373,11 +374,11 @@ export default function StorefrontEditor() {
                   </View>
                   <View className="flex-row" style={{ gap: 8 }}>
                     <View className="flex-1">
-                      <Text className={`text-[12px] mb-1 ${muted}`}>Fiyat (₺)</Text>
+                      <Text className={`text-[12px] mb-1 ${muted}`}>{tt("Fiyat (₺)")}</Text>
                       <TextInput
                         value={String(sv.price || '')}
                         keyboardType="number-pad"
-                        accessibilityLabel="Fiyat"
+                        accessibilityLabel={tt("Fiyat")}
                         onChangeText={(v) => {
                           setServices((s) => s.map((x, k) => (k === i ? { ...x, price: Number(v.replace(/\D/g, '')) || 0 } : x)));
                           touch();
@@ -386,11 +387,11 @@ export default function StorefrontEditor() {
                       />
                     </View>
                     <View className="flex-1">
-                      <Text className={`text-[12px] mb-1 ${muted}`}>Süre (dk)</Text>
+                      <Text className={`text-[12px] mb-1 ${muted}`}>{tt("Süre (dk)")}</Text>
                       <TextInput
                         value={String(sv.durationMinutes || '')}
                         keyboardType="number-pad"
-                        accessibilityLabel="Süre"
+                        accessibilityLabel={tt("Süre")}
                         onChangeText={(v) => {
                           setServices((s) => s.map((x, k) => (k === i ? { ...x, durationMinutes: Number(v.replace(/\D/g, '')) || 0 } : x)));
                           touch();
@@ -401,14 +402,14 @@ export default function StorefrontEditor() {
                   </View>
                 </View>
               ))}
-              {services.length === 0 ? <Text className={`text-[14px] ${muted}`}>Hizmet eklemeden müşteriler randevu alamaz.</Text> : null}
+              {services.length === 0 ? <Text className={`text-[14px] ${muted}`}>{tt("Hizmet eklemeden müşteriler randevu alamaz.")}</Text> : null}
             </View>
           </>
 ) })}
 
-          {Box({ title: "Ekip", right: 
+          {Box({ title: tt("Ekip"), right: 
               <Button
-                label="Ekle"
+                label={tt("Ekle")}
                 icon="add"
                 size="sm"
                 variant="outline"
@@ -424,9 +425,9 @@ export default function StorefrontEditor() {
                 <View key={st.id} className="flex-row items-center" style={{ gap: 8 }}>
                   <TextInput
                     value={st.name}
-                    placeholder="Ad soyad"
+                    placeholder={tt("Ad soyad")}
                     placeholderTextColor="#8C8276"
-                    accessibilityLabel="Çalışan adı"
+                    accessibilityLabel={tt("Çalışan adı")}
                     onChangeText={(v) => {
                       setStaff((s) => s.map((x, k) => (k === i ? { ...x, name: v } : x)));
                       touch();
@@ -435,9 +436,9 @@ export default function StorefrontEditor() {
                   />
                   <TextInput
                     value={st.title}
-                    placeholder="Unvan"
+                    placeholder={tt("Unvan")}
                     placeholderTextColor="#8C8276"
-                    accessibilityLabel="Unvan"
+                    accessibilityLabel={tt("Unvan")}
                     onChangeText={(v) => {
                       setStaff((s) => s.map((x, k) => (k === i ? { ...x, title: v } : x)));
                       touch();
@@ -446,7 +447,7 @@ export default function StorefrontEditor() {
                   />
                   <IconBtn
                     icon="trash-outline"
-                    label="Çalışanı sil"
+                    label={tt("Çalışanı sil")}
                     onPress={() => {
                       setStaff((s) => s.filter((_, k) => k !== i));
                       touch();
@@ -454,7 +455,7 @@ export default function StorefrontEditor() {
                   />
                 </View>
               ))}
-              {staff.length === 0 ? <Text className={`text-[14px] ${muted}`}>Ekip eklemezsen bu bölüm sayfanda görünmez.</Text> : null}
+              {staff.length === 0 ? <Text className={`text-[14px] ${muted}`}>{tt("Ekip eklemezsen bu bölüm sayfanda görünmez.")}</Text> : null}
             </View>
           </>
 ) })}
@@ -462,8 +463,8 @@ export default function StorefrontEditor() {
       </View>
 
       <View className="flex-row flex-wrap mt-8" style={{ gap: 10 }}>
-        <Button label={dirty ? 'Değişiklikleri kaydet' : 'Kaydedildi'} icon={dirty ? 'save-outline' : 'checkmark'} size="lg" loading={saving} disabled={!dirty} onPress={save} />
-        <Button label="Sayfamı gör" size="lg" variant="outline" iconRight="open-outline" onPress={() => router.push(`/business/${business.id}` as any)} />
+        <Button label={dirty ? tt("Değişiklikleri kaydet") : tt("Kaydedildi")} icon={dirty ? 'save-outline' : 'checkmark'} size="lg" loading={saving} disabled={!dirty} onPress={save} />
+        <Button label={tt("Sayfamı gör")} size="lg" variant="outline" iconRight="open-outline" onPress={() => router.push(`/business/${business.id}` as any)} />
       </View>
     </PageShell>
   );

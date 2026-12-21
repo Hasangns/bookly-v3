@@ -10,6 +10,7 @@ import { useResponsive } from '@/hooks/useResponsive';
 import { loadGoogleMaps, mapsKey } from '@/utils/googleMaps';
 
 import type { GoogleNearbyProps } from './GoogleNearby';
+import { tt } from '@/utils/i18n';
 
 type GPlace = { id: string; name: string; address: string; rating?: number; count?: number; phone?: string; url?: string };
 
@@ -75,26 +76,25 @@ export function GoogleNearby({ query, areaLabel, categoryLabel }: GoogleNearbyPr
   const icon = isDark ? '#E3DBD0' : '#383129';
 
   return (
-    <View className="mt-14" accessibilityLabel="Google Maps'teki diğer işletmeler">
+    <View className="mt-14" accessibilityLabel={tt("Google Maps'teki diğer işletmeler")}>
       <Text accessibilityRole="header" aria-level={2} className={`font-display text-[22px] font-bold ${strong}`}>
-        Bookly'de olmayan işletmeler
+        {tt("Bookly'de olmayan işletmeler")}
       </Text>
       <Text className={`text-[15px] leading-6 mt-1.5 ${body}`} style={{ maxWidth: 720 }}>
-        {areaLabel} çevresinde Google Maps'te kayıtlı diğer {categoryLabel.toLocaleLowerCase('tr-TR')} işletmeleri. Bu işletmeler Bookly'den
-        randevu almıyor; aramak ya da yol tarifi almak için Google Maps'te açabilirsin.
+        {areaLabel} {tt("çevresinde Google Maps'te kayıtlı diğer")}{" "}{categoryLabel.toLocaleLowerCase('tr-TR')} {tt("işletmeleri. Bu işletmeler Bookly'den randevu almıyor; aramak ya da yol tarifi almak için Google Maps'te açabilirsin.")}
       </Text>
 
       {!consent.maps ? (
         <View className={`mt-5 rounded-xl border p-5 ${box} ${isDesktop ? 'flex-row items-center' : ''}`} style={{ gap: 16 }}>
           <Text className={`text-[15px] leading-6 flex-1 ${body}`}>
-            Bu liste Google'dan canlı yüklenir. Görmek için Google hizmetlerine (harita ve işletme araması) izin vermen gerekiyor.
+            {tt("Bu liste Google'dan canlı yüklenir. Görmek için Google hizmetlerine (harita ve işletme araması) izin vermen gerekiyor.")}
           </Text>
           <View className="items-start">
-            <Button label="İzin ver ve göster" variant={isDark ? 'inverse' : 'dark'} onPress={allowMaps} />
+            <Button label={tt("İzin ver ve göster")} variant={isDark ? 'inverse' : 'dark'} onPress={allowMaps} />
           </View>
         </View>
       ) : state === 'error' ? (
-        <Text className={`text-sm mt-5 ${soft}`}>Google Maps verisi şu an yüklenemedi.</Text>
+        <Text className={`text-sm mt-5 ${soft}`}>{tt("Google Maps verisi şu an yüklenemedi.")}</Text>
       ) : (
         <View className={`mt-5 rounded-xl border ${box}`}>
           {state !== 'ready'
@@ -105,7 +105,7 @@ export function GoogleNearby({ query, areaLabel, categoryLabel }: GoogleNearbyPr
                 </View>
               ))
             : places.length === 0
-              ? <Text className={`text-sm px-5 py-5 ${soft}`}>Google Maps'te bu bölge için sonuç bulunamadı.</Text>
+              ? <Text className={`text-sm px-5 py-5 ${soft}`}>{tt("Google Maps'te bu bölge için sonuç bulunamadı.")}</Text>
               : places.map((p, i) => {
                   const tel = telHref(p.phone);
                   return (
@@ -135,24 +135,24 @@ export function GoogleNearby({ query, areaLabel, categoryLabel }: GoogleNearbyPr
                           <Pressable
                             onPress={() => Linking.openURL(tel)}
                             accessibilityRole="link"
-                            accessibilityLabel={`${p.name} ara: ${p.phone}`}
+                            accessibilityLabel={tt("{0} ara: {1}", p.name, p.phone)}
                             className={`h-9 px-3 rounded-lg border flex-row items-center ${isDark ? 'border-ink-700 hover:border-ink-400' : 'border-ink-300 hover:border-ink-950'}`}
                             style={{ gap: 6 }}
                           >
                             <Ionicons name="call-outline" size={15} color={icon} />
-                            <Text className={`text-[13px] font-semibold ${strong}`}>Ara</Text>
+                            <Text className={`text-[13px] font-semibold ${strong}`}>{tt("Ara")}</Text>
                           </Pressable>
                         ) : null}
                         {p.url ? (
                           <Pressable
                             onPress={() => Linking.openURL(p.url!)}
                             accessibilityRole="link"
-                            accessibilityLabel={`${p.name}, Google Maps'te aç`}
+                            accessibilityLabel={tt("{0}, Google Maps'te aç", p.name)}
                             className={`h-9 px-3 rounded-lg border flex-row items-center ${isDark ? 'border-ink-700 hover:border-ink-400' : 'border-ink-300 hover:border-ink-950'}`}
                             style={{ gap: 6 }}
                           >
                             <Ionicons name="open-outline" size={15} color={icon} />
-                            <Text className={`text-[13px] font-semibold ${strong}`}>Google Maps'te aç</Text>
+                            <Text className={`text-[13px] font-semibold ${strong}`}>{tt("Google Maps'te aç")}</Text>
                           </Pressable>
                         ) : null}
                       </View>
@@ -163,7 +163,7 @@ export function GoogleNearby({ query, areaLabel, categoryLabel }: GoogleNearbyPr
       )}
       {consent.maps && state !== 'error' ? (
         <Text className={`text-xs mt-2 text-right ${soft}`} style={{ fontFamily: 'Roboto, Arial, sans-serif' }}>
-          Kaynak: Google Maps
+          {tt("Kaynak: Google Maps")}
         </Text>
       ) : null}
     </View>

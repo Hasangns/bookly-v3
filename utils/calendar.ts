@@ -1,6 +1,7 @@
 import { Linking, Platform } from 'react-native';
 
 import type { Appointment, Business } from '@/types';
+import { tt } from '@/utils/i18n';
 
 /**
  * Randevuyu takvime ekleme.
@@ -26,8 +27,8 @@ function utcStamp(date: string, time: string, addMinutes = 0): string {
 function details(apt: Appointment, business?: Business) {
   const lines = [
     `${apt.serviceName}${apt.staffMemberName ? ` · ${apt.staffMemberName}` : ''}`,
-    business?.phone ? `Telefon: ${business.phone}` : '',
-    'Bookly üzerinden alınan randevu. Ücretsiz iptal randevudan 2 saat öncesine kadar.',
+    business?.phone ? tt("Telefon: {0}", business.phone) : '',
+    tt("Bookly üzerinden alınan randevu. Ücretsiz iptal randevudan 2 saat öncesine kadar."),
   ];
   return lines.filter(Boolean).join('\n');
 }
@@ -69,7 +70,7 @@ export function icsContent(apt: Appointment, business?: Business): string {
     'BEGIN:VALARM',
     'TRIGGER:-PT1H',
     'ACTION:DISPLAY',
-    'DESCRIPTION:Randevuna 1 saat kaldı',
+    tt("DESCRIPTION:Randevuna 1 saat kaldı"),
     'END:VALARM',
     'END:VEVENT',
     'END:VCALENDAR',

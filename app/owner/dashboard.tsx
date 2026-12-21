@@ -13,11 +13,12 @@ import { useResponsive } from '@/hooks/useResponsive';
 import type { Appointment } from '@/types';
 import { api } from '@/utils/api';
 import { formatTurkishDate, toISODate } from '@/utils/dates';
+import { locale, relDate, tt } from '@/utils/i18n';
 
 type Filter = 'upcoming' | 'past' | 'cancelled';
 
 const startOf = (a: Appointment) => new Date(`${a.date}T${a.timeSlot}:00`).getTime();
-const money = (n: number) => `${n.toLocaleString('tr-TR')} ₺`;
+const money = (n: number) => `${n.toLocaleString(locale)} ₺`;
 
 /** İşletme paneli: bugünün özeti, randevu yönetimi, son yorumlar ve vitrine geçiş. */
 export default function OwnerDashboard() {
@@ -70,7 +71,7 @@ export default function OwnerDashboard() {
       const iso = toISODate(d);
       out.push({
         iso,
-        label: i === 0 ? 'Bugün' : d.toLocaleDateString('tr-TR', { weekday: 'short' }),
+        label: i === 0 ? tt("Bugün") : d.toLocaleDateString(locale, { weekday: 'short' }),
         count: mine.filter((a) => a.date === iso && a.status !== 'cancelled').length,
       });
     }
@@ -91,11 +92,11 @@ export default function OwnerDashboard() {
 
   if (!allowed || !business) {
     return (
-      <PageShell title="İşletme paneli" heading="İşletme paneli" lead="Randevularını, vitrinini ve yorumlarını buradan yönetirsin. Devam etmek için işletme hesabınla giriş yap.">
-        <Seo title="İşletme paneli" noindex />
+      <PageShell title={tt("İşletme paneli")} heading={tt("İşletme paneli")} lead={tt("Randevularını, vitrinini ve yorumlarını buradan yönetirsin. Devam etmek için işletme hesabınla giriş yap.")}>
+        <Seo title={tt("İşletme paneli")} noindex />
         <View className="flex-row flex-wrap mt-8" style={{ gap: 10 }}>
-          {user.isLoggedIn ? null : <Button label="Giriş yap" variant="dark" onPress={() => router.push('/auth/modal?mode=login' as any)} />}
-          <Button label="İşletmeni ekle" variant="outline" onPress={() => router.push('/isletmeler-icin' as any)} />
+          {user.isLoggedIn ? null : <Button label={tt("Giriş yap")} variant="dark" onPress={() => router.push('/auth/modal?mode=login' as any)} />}
+          <Button label={tt("İşletmeni ekle")} variant="outline" onPress={() => router.push('/isletmeler-icin' as any)} />
         </View>
       </PageShell>
     );
@@ -106,17 +107,17 @@ export default function OwnerDashboard() {
 
   const askCancel = (a: Appointment) =>
     showDialog({
-      title: 'Randevu iptal edilsin mi?',
-      message: `${a.customerName || 'Müşteri'} · ${formatTurkishDate(a.date)} ${a.timeSlot} · ${a.serviceName}. Saat yeniden boşa çıkar.`,
+      title: tt("Randevu iptal edilsin mi?"),
+      message: tt("{0} · {1} {2} · {3}. Saat yeniden boşa çıkar.", a.customerName || tt("Müşteri"), formatTurkishDate(a.date), a.timeSlot, a.serviceName),
       variant: 'warning',
       buttons: [
-        { text: 'Vazgeç', style: 'cancel' },
+        { text: tt("Vazgeç"), style: 'cancel' },
         {
-          text: 'İptal et',
+          text: tt("İptal et"),
           style: 'destructive',
           onPress: () => {
             cancelAppointment(a.id);
-            showToast('Randevu iptal edildi', undefined, 'success');
+            showToast(tt("Randevu iptal edildi"), undefined, 'success');
           },
         },
       ],
@@ -134,14 +135,14 @@ export default function OwnerDashboard() {
     const past = startOf(a) < now;
     const [text, cls] =
       a.status === 'cancelled'
-        ? ['İptal', 'bg-ink-500/15 text-ink-500']
+        ? [tt("İptal"), 'bg-ink-500/15 text-ink-500']
         : a.status === 'completed'
-          ? ['Tamamlandı', 'bg-emerald-600/15 text-emerald-700']
+          ? [tt("Tamamlandı"), 'bg-emerald-600/15 text-emerald-700']
           : a.status === 'pending'
-            ? ['Onay bekliyor', 'bg-amber-500/15 text-amber-700']
+            ? [tt("Onay bekliyor"), 'bg-amber-500/15 text-amber-700']
             : past
-              ? ['Saati geçti', 'bg-amber-500/15 text-amber-700']
-              : ['Onaylı', 'bg-brand-600/10 text-brand-700'];
+              ? [tt("Saati geçti"), 'bg-amber-500/15 text-amber-700']
+              : [tt("Onaylı"), 'bg-brand-600/10 text-brand-700'];
     const [bg, fg] = cls.split(' ');
     return (
       <View className={`px-2 py-0.5 rounded-full ${bg}`}>
@@ -154,76 +155,76 @@ export default function OwnerDashboard() {
 
   return (
     <PageShell
-      title="İşletme paneli"
+      title={tt("İşletme paneli")}
       width="wide"
       heading={business.name}
       lead={
         stats.today
-          ? `Bugün ${stats.today} randevun var. Önümüzdeki 7 günde toplam ${stats.week}.`
+          ? tt("Bugün {0} randevun var. Önümüzdeki 7 günde toplam {1}.", stats.today, stats.week)
           : stats.week
-            ? `Bugün randevun yok. Önümüzdeki 7 günde ${stats.week} randevun var.`
-            : 'Önümüzdeki 7 gün için henüz randevu yok. Vitrinini güncel tutmak görünürlüğünü artırır.'
+            ? tt("Bugün randevun yok. Önümüzdeki 7 günde {0} randevun var.", stats.week)
+            : tt("Önümüzdeki 7 gün için henüz randevu yok. Vitrinini güncel tutmak görünürlüğünü artırır.")
       }
       above={
         <View className="flex-row items-center flex-wrap mb-4" style={{ gap: 10 }}>
-          <Text className={`text-[14px] font-semibold uppercase tracking-wider ${muted}`}>İşletme paneli</Text>
+          <Text className={`text-[14px] font-semibold uppercase tracking-wider ${muted}`}>{tt("İşletme paneli")}</Text>
           <View className={`px-2.5 py-1 rounded-full ${status === 'approved' ? 'bg-emerald-600/15' : 'bg-amber-500/15'}`}>
             <Text className={`text-[12px] font-semibold ${status === 'approved' ? 'text-emerald-700' : 'text-amber-700'}`}>
-              {status === 'approved' ? 'Yayında' : status === 'rejected' ? 'Yayından kaldırıldı' : 'Onay bekliyor'}
+              {status === 'approved' ? tt("Yayında") : status === 'rejected' ? tt("Yayından kaldırıldı") : tt("Onay bekliyor")}
             </Text>
           </View>
         </View>
       }
     >
-      <Seo title="İşletme paneli" noindex />
+      <Seo title={tt("İşletme paneli")} noindex />
 
       <View className="flex-row flex-wrap mt-6" style={{ gap: 10 }}>
-        <Button label="Vitrini düzenle" icon="color-palette-outline" onPress={() => router.push((currentUserRole === 'admin' ? `/owner/vitrin?id=${business.id}` : '/owner/vitrin') as any)} />
+        <Button label={tt("Vitrini düzenle")} icon="color-palette-outline" onPress={() => router.push((currentUserRole === 'admin' ? `/owner/vitrin?id=${business.id}` : '/owner/vitrin') as any)} />
         {currentUserRole === 'business_owner' ? (
-          <Button label={unread ? `Mesajlar (${unread})` : 'Mesajlar'} variant={unread ? 'dark' : 'outline'} icon="chatbubbles-outline" onPress={() => router.push('/chat' as any)} />
+          <Button label={unread ? tt("Mesajlar ({0})", unread) : tt("Mesajlar")} variant={unread ? 'dark' : 'outline'} icon="chatbubbles-outline" onPress={() => router.push('/chat' as any)} />
         ) : null}
-        <Button label="Sayfamı gör" variant="outline" iconRight="open-outline" onPress={() => router.push(`/business/${business.id}` as any)} />
-        <Button label="Belgeler" variant="outline" icon="document-text-outline" onPress={() => router.push((currentUserRole === 'admin' ? `/owner/verification?id=${business.id}` : '/owner/verification') as any)} />
+        <Button label={tt("Sayfamı gör")} variant="outline" iconRight="open-outline" onPress={() => router.push(`/business/${business.id}` as any)} />
+        <Button label={tt("Belgeler")} variant="outline" icon="document-text-outline" onPress={() => router.push((currentUserRole === 'admin' ? `/owner/verification?id=${business.id}` : '/owner/verification') as any)} />
       </View>
 
       {status !== 'approved' ? (
         <View className={`rounded-xl border p-4 mt-6 flex-row items-start ${isDark ? 'bg-amber-500/10 border-amber-500/30' : 'bg-amber-50 border-amber-200'}`} style={{ gap: 12 }}>
           <Ionicons name="time-outline" size={20} color="#B45309" />
           <View className="flex-1">
-            <Text className={`text-[15px] font-semibold ${strong}`}>{status === 'rejected' ? 'İşletmen şu an yayında değil' : 'İşletmen inceleniyor'}</Text>
+            <Text className={`text-[15px] font-semibold ${strong}`}>{status === 'rejected' ? tt("İşletmen şu an yayında değil") : tt("İşletmen inceleniyor")}</Text>
             <Text className={`text-[14px] leading-5 mt-1 ${body}`}>
               {status === 'rejected'
-                ? 'Bookly ekibi işletmeni yayından kaldırdı. Ayrıntı için iletişim sayfasından bize yaz.'
-                : 'Onaylanınca aramalarda ve kategori sayfalarında görünürsün. Bu sırada vitrinini hazırlayabilir, belgelerini yükleyebilirsin.'}
+                ? tt("Bookly ekibi işletmeni yayından kaldırdı. Ayrıntı için iletişim sayfasından bize yaz.")
+                : tt("Onaylanınca aramalarda ve kategori sayfalarında görünürsün. Bu sırada vitrinini hazırlayabilir, belgelerini yükleyebilirsin.")}
             </Text>
           </View>
         </View>
       ) : null}
 
       <View className="flex-row flex-wrap mt-6" style={{ gap: 12 }}>
-        <Stat label="Bugün" value={String(stats.today)} hint="randevu" />
-        <Stat label="Önümüzdeki 7 gün" value={String(stats.week)} hint="randevu" />
-        <Stat label="Bu ay" value={money(stats.revenue)} hint="gerçekleşen randevular" />
-        <Stat label="Puan" value={business.reviewCount ? business.rating.toFixed(1).replace('.', ',') : '–'} hint={`${business.reviewCount} değerlendirme`} />
+        <Stat label={tt("Bugün")} value={String(stats.today)} hint={tt("randevu")} />
+        <Stat label={tt("Önümüzdeki 7 gün")} value={String(stats.week)} hint={tt("randevu")} />
+        <Stat label={tt("Bu ay")} value={money(stats.revenue)} hint={tt("gerçekleşen randevular")} />
+        <Stat label={tt("Puan")} value={business.reviewCount ? business.rating.toFixed(1).replace('.', ',') : '–'} hint={tt("{0} değerlendirme", business.reviewCount)} />
       </View>
 
       <View className={isDesktop ? 'flex-row items-start mt-6' : 'mt-6'} style={{ gap: 24 }}>
         <View className={`rounded-xl border ${card} ${isDesktop ? 'flex-[3]' : ''}`}>
           <View className={`flex-row items-center justify-between px-5 pt-5 pb-3`}>
             <Text accessibilityRole="header" aria-level={2} className={`text-[18px] font-semibold ${strong}`}>
-              Randevular
+              {tt("Randevular")}
             </Text>
-            <Pressable onPress={() => refreshAppointments()} accessibilityRole="button" accessibilityLabel="Randevuları yenile" className="flex-row items-center" style={{ gap: 6 }}>
+            <Pressable onPress={() => refreshAppointments()} accessibilityRole="button" accessibilityLabel={tt("Randevuları yenile")} className="flex-row items-center" style={{ gap: 6 }}>
               <Ionicons name="refresh" size={15} color={isDark ? '#B8AE9F' : '#6B6157'} />
-              <Text className={`text-[13px] ${muted}`}>{appointmentsSyncing ? 'Yenileniyor…' : 'Yenile'}</Text>
+              <Text className={`text-[13px] ${muted}`}>{appointmentsSyncing ? tt("Yenileniyor…") : tt("Yenile")}</Text>
             </Pressable>
           </View>
           <View accessibilityRole="tablist" className={`flex-row px-5 border-b ${line}`} style={{ gap: 20 }}>
             {(
               [
-                ['upcoming', 'Yaklaşan'],
-                ['past', 'Geçmiş'],
-                ['cancelled', 'İptal edilen'],
+                ['upcoming', tt("Yaklaşan")],
+                ['past', tt("Geçmiş")],
+                ['cancelled', tt("İptal edilen")],
               ] as const
             ).map(([id, label]) => {
               const on = filter === id;
@@ -238,7 +239,7 @@ export default function OwnerDashboard() {
             <View className="px-5 py-10 items-center">
               <Ionicons name="calendar-clear-outline" size={28} color={isDark ? '#7A7064' : '#A39A8E'} />
               <Text className={`text-[14px] mt-2 ${muted}`}>
-                {filter === 'upcoming' ? 'Yaklaşan randevu yok.' : filter === 'past' ? 'Geçmiş randevu yok.' : 'İptal edilen randevu yok.'}
+                {filter === 'upcoming' ? tt("Yaklaşan randevu yok.") : filter === 'past' ? tt("Geçmiş randevu yok.") : tt("İptal edilen randevu yok.")}
               </Text>
             </View>
           ) : (
@@ -248,29 +249,29 @@ export default function OwnerDashboard() {
                 <View key={a.id} className={`px-5 py-4 ${i ? `border-t ${line}` : ''} ${isDesktop ? 'flex-row items-center' : ''}`} style={{ gap: 14 }}>
                   <View style={{ width: isDesktop ? 120 : undefined }}>
                     <Text className={`text-[15px] font-semibold tabular-nums ${strong}`}>{a.timeSlot}</Text>
-                    <Text className={`text-[13px] ${muted}`}>{a.date === today ? 'Bugün' : formatTurkishDate(a.date)}</Text>
+                    <Text className={`text-[13px] ${muted}`}>{a.date === today ? tt("Bugün") : formatTurkishDate(a.date)}</Text>
                   </View>
                   <View className="flex-1">
                     <View className="flex-row items-center flex-wrap" style={{ gap: 8 }}>
-                      <Text className={`text-[15px] font-medium ${strong}`}>{a.customerName || 'Müşteri'}</Text>
+                      <Text className={`text-[15px] font-medium ${strong}`}>{a.customerName || tt("Müşteri")}</Text>
                       <Badge a={a} />
                     </View>
                     <Text className={`text-[13px] mt-0.5 ${body}`}>
                       {a.serviceName}
                       {a.staffMemberName ? ` · ${a.staffMemberName}` : ''} · {money(a.price)}
-                      {a.personCount && a.personCount > 1 ? ` · ${a.personCount} kişi` : ''}
+                      {a.personCount && a.personCount > 1 ? tt(" · {0} kişi", a.personCount) : ''}
                     </Text>
                     {a.customerPhone ? <Text className={`text-[13px] mt-0.5 ${muted}`}>{a.customerPhone}</Text> : null}
                   </View>
                   {a.status === 'cancelled' || a.status === 'completed' ? null : (
                     <View className="flex-row flex-wrap" style={{ gap: 8 }}>
                       {a.status === 'pending' ? (
-                        <Button label="Onayla" size="sm" icon="checkmark" onPress={() => { confirmAppointment(a.id); showToast('Randevu onaylandı', undefined, 'success'); }} />
+                        <Button label={tt("Onayla")} size="sm" icon="checkmark" onPress={() => { confirmAppointment(a.id); showToast(tt("Randevu onaylandı"), undefined, 'success'); }} />
                       ) : null}
                       {past ? (
-                        <Button label="Tamamlandı" size="sm" variant="dark" icon="checkmark-done" onPress={() => { completeAppointment(a.id); showToast('Randevu tamamlandı olarak işaretlendi', 'Müşteri artık değerlendirme yapabilir.', 'success'); }} />
+                        <Button label={tt("Tamamlandı")} size="sm" variant="dark" icon="checkmark-done" onPress={() => { completeAppointment(a.id); showToast(tt("Randevu tamamlandı olarak işaretlendi"), tt("Müşteri artık değerlendirme yapabilir."), 'success'); }} />
                       ) : null}
-                      <Button label={past ? 'Gelmedi' : 'İptal et'} size="sm" variant="outline" onPress={() => askCancel(a)} />
+                      <Button label={past ? tt("Gelmedi") : tt("İptal et")} size="sm" variant="outline" onPress={() => askCancel(a)} />
                     </View>
                   )}
                 </View>
@@ -282,7 +283,7 @@ export default function OwnerDashboard() {
         <View className={isDesktop ? 'flex-[2]' : 'mt-6'} style={{ gap: 24 }}>
           <View className={`rounded-xl border p-5 ${card}`}>
             <Text accessibilityRole="header" aria-level={2} className={`text-[18px] font-semibold ${strong}`}>
-              Önümüzdeki 7 gün
+              {tt("Önümüzdeki 7 gün")}
             </Text>
             <View className="flex-row items-end mt-4" style={{ gap: 8, height: 120 }}>
               {days.map((d) => (
@@ -304,16 +305,16 @@ export default function OwnerDashboard() {
           <View className={`rounded-xl border p-5 ${card}`}>
             <View className="flex-row items-center justify-between">
               <Text accessibilityRole="header" aria-level={2} className={`text-[18px] font-semibold ${strong}`}>
-                Son yorumlar
+                {tt("Son yorumlar")}
               </Text>
               {business.reviews?.length ? (
                 <Pressable onPress={() => router.push(`/business/${business.id}` as any)} accessibilityRole="link">
-                  <Text className={`text-[13px] underline ${body}`}>Tümü</Text>
+                  <Text className={`text-[13px] underline ${body}`}>{tt("Tümü")}</Text>
                 </Pressable>
               ) : null}
             </View>
             {reviews.length === 0 ? (
-              <Text className={`text-[14px] mt-3 ${muted}`}>Henüz yorum yok. Tamamlanan randevulardan sonra müşterilerin değerlendirme yapabilir.</Text>
+              <Text className={`text-[14px] mt-3 ${muted}`}>{tt("Henüz yorum yok. Tamamlanan randevulardan sonra müşterilerin değerlendirme yapabilir.")}</Text>
             ) : (
               reviews.map((r, i) => (
                 <View key={r.id} className={`pt-3 mt-3 ${i ? `border-t ${line}` : ''}`}>
@@ -328,7 +329,7 @@ export default function OwnerDashboard() {
                   <Text className={`text-[14px] leading-5 mt-1 ${body}`} numberOfLines={3}>
                     {r.comment}
                   </Text>
-                  <Text className={`text-[12px] mt-1 ${muted}`}>{r.date}</Text>
+                  <Text className={`text-[12px] mt-1 ${muted}`}>{relDate(r.date)}</Text>
                 </View>
               ))
             )}

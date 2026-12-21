@@ -10,14 +10,15 @@ import { Button } from '@/components/ui/Button';
 import { useBooking } from '@/context/BookingContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useResponsive } from '@/hooks/useResponsive';
+import { locale, notifText, tServer, tt } from '@/utils/i18n';
 
 const ago = (iso: string) => {
   const diff = (Date.now() - Date.parse(iso)) / 60000;
-  if (diff < 1) return 'şimdi';
-  if (diff < 60) return `${Math.round(diff)} dk önce`;
-  if (diff < 24 * 60) return `${Math.round(diff / 60)} sa önce`;
-  if (diff < 7 * 24 * 60) return `${Math.round(diff / 1440)} gün önce`;
-  return new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+  if (diff < 1) return tt("şimdi");
+  if (diff < 60) return tt("{0} dk önce", Math.round(diff));
+  if (diff < 24 * 60) return tt("{0} sa önce", Math.round(diff / 60));
+  if (diff < 7 * 24 * 60) return tt("{0} gün önce", Math.round(diff / 1440));
+  return new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
 };
 
 /** Bildirimler: randevu, değerlendirme ve mesaj hareketleri. Sayfa açılınca hepsi okunmuş sayılır. */
@@ -53,12 +54,12 @@ export default function NotificationsPage() {
 
   return (
     <SafeAreaView className={`flex-1 ${isDark ? 'bg-ink-950' : 'bg-ink-50'}`} edges={isDesktop ? [] : ['top']}>
-      <Seo title="Bildirimler" noindex />
+      <Seo title={tt("Bildirimler")} noindex />
       {isDesktop ? null : (
         <View className={`px-4 py-3 border-b flex-row items-center ${isDark ? 'bg-ink-950 border-ink-800' : 'bg-white border-ink-200'}`} style={{ gap: 10 }}>
           <BrandMark size={32} />
           <Text accessibilityRole="header" className={`text-[17px] font-semibold ${strong}`}>
-            Bildirimler
+            {tt("Bildirimler")}
           </Text>
         </View>
       )}
@@ -78,22 +79,22 @@ export default function NotificationsPage() {
         <View style={{ width: '100%', maxWidth: 760, alignSelf: 'center', paddingHorizontal: isDesktop ? 32 : 16 }} className={isDesktop ? 'pt-12' : 'pt-5'}>
           {isDesktop ? (
             <Text accessibilityRole="header" aria-level={1} className={`font-display font-extrabold text-[44px] leading-[50px] ${strong}`}>
-              Bildirimler
+              {tt("Bildirimler")}
             </Text>
           ) : null}
 
           {!user.isLoggedIn ? (
             <View className={`rounded-xl border p-6 mt-6 ${card}`}>
-              <Text className={`text-[15px] ${strong}`}>Randevu hatırlatmaları ve işletmelerden gelen cevaplar burada görünür.</Text>
+              <Text className={`text-[15px] ${strong}`}>{tt("Randevu hatırlatmaları ve işletmelerden gelen cevaplar burada görünür.")}</Text>
               <View className="flex-row mt-4" style={{ gap: 10 }}>
-                <Button label="Giriş yap" variant="dark" onPress={() => router.push('/auth/modal?mode=login' as any)} />
-                <Button label="Hesap oluştur" variant="outline" onPress={() => router.push('/auth/modal?mode=register' as any)} />
+                <Button label={tt("Giriş yap")} variant="dark" onPress={() => router.push('/auth/modal?mode=login' as any)} />
+                <Button label={tt("Hesap oluştur")} variant="outline" onPress={() => router.push('/auth/modal?mode=register' as any)} />
               </View>
             </View>
           ) : inbox.length === 0 ? (
             <View className={`rounded-xl border p-8 mt-6 items-center ${card}`}>
               <Ionicons name="notifications-off-outline" size={28} color={isDark ? '#7A7064' : '#A39A8E'} />
-              <Text className={`text-[14px] mt-2 text-center ${muted}`}>Henüz bildirim yok. Randevu aldığında hatırlatmalar burada görünür.</Text>
+              <Text className={`text-[14px] mt-2 text-center ${muted}`}>{tt("Henüz bildirim yok. Randevu aldığında hatırlatmalar burada görünür.")}</Text>
             </View>
           ) : (
             <View className={`rounded-xl border mt-6 ${card}`}>
@@ -112,14 +113,14 @@ export default function NotificationsPage() {
                     </View>
                     <View className="flex-1">
                       <View className="flex-row items-center justify-between" style={{ gap: 8 }}>
-                        <Text className={`text-[15px] ${fresh ? 'font-bold' : 'font-semibold'} ${strong}`}>{n.title}</Text>
+                        <Text className={`text-[15px] ${fresh ? 'font-bold' : 'font-semibold'} ${strong}`}>{tServer(n.title)}</Text>
                         <Text className={`text-[12px] ${muted}`}>{ago(n.at)}</Text>
                       </View>
                       <Text className={`text-[14px] leading-5 mt-0.5 ${body}`} numberOfLines={2}>
-                        {n.text}
+                        {notifText(n.text)}
                       </Text>
                     </View>
-                    {fresh ? <View className="h-2 w-2 rounded-full bg-brand-600 mt-2" accessibilityLabel="Yeni" /> : null}
+                    {fresh ? <View className="h-2 w-2 rounded-full bg-brand-600 mt-2" accessibilityLabel={tt("Yeni")} /> : null}
                   </Pressable>
                 );
               })}

@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, Image, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { BeforeAfterItem } from '@/types';
 import { useTheme } from '@/context/ThemeContext';
+import { tt } from '@/utils/i18n';
 
 interface BeforeAfterShowcaseProps {
   items: BeforeAfterItem[];
@@ -31,10 +32,10 @@ export function BeforeAfterShowcase({ items }: BeforeAfterShowcaseProps) {
           </View>
           <View>
             <Text className={`text-sm font-bold ${isDark ? 'text-white' : 'text-ink-900'}`}>
-              Dönüşüm & Önce / Sonra Vitrini
+              {tt("Dönüşüm & Önce / Sonra Vitrini")}
             </Text>
             <Text className={`text-[11px] ${isDark ? 'text-ink-400' : 'text-ink-500'}`}>
-              Gerçek müşteri sonuçları ve tasarım kalitesi
+              {tt("Gerçek müşteri sonuçları ve tasarım kalitesi")}
             </Text>
           </View>
         </View>
@@ -65,7 +66,7 @@ export function BeforeAfterShowcase({ items }: BeforeAfterShowcaseProps) {
                   }`}
                 >
                   <Text className="text-[11px] font-bold text-white">
-                    {isAfter ? 'Sonrası (After)' : 'Öncesi (Before)'}
+                    {isAfter ? tt("Sonrası (After)") : tt("Öncesi (Before)")}
                   </Text>
                 </View>
 
@@ -75,7 +76,7 @@ export function BeforeAfterShowcase({ items }: BeforeAfterShowcaseProps) {
                     className={`px-2.5 py-1 rounded-full ${!isAfter ? 'bg-white' : ''}`}
                   >
                     <Text className={`text-[10px] font-bold ${!isAfter ? 'text-ink-900' : 'text-white'}`}>
-                      Öncesi
+                      {tt("Öncesi")}
                     </Text>
                   </TouchableOpacity>
 
@@ -83,7 +84,7 @@ export function BeforeAfterShowcase({ items }: BeforeAfterShowcaseProps) {
                     onPress={() => setActiveTab((prev) => ({ ...prev, [item.id]: 'after' }))}
                     className={`px-2.5 py-1 rounded-full ${isAfter ? 'bg-brand-600' : ''}`}
                   >
-                    <Text className="text-[10px] font-bold text-white">Sonrası</Text>
+                    <Text className="text-[10px] font-bold text-white">{tt("Sonrası")}</Text>
                   </TouchableOpacity>
                 </View>
               </View>

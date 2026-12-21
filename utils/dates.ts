@@ -1,5 +1,6 @@
-const TURKISH_MONTHS = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
-const TURKISH_DAYS = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+import { tt, lang } from '@/utils/i18n';
+const TURKISH_MONTHS = lang === 'en' ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] : ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+const TURKISH_DAYS = [tt("Paz"), tt("Pzt"), tt("Sal"), tt("Çar"), tt("Per"), tt("Cum"), tt("Cmt")];
 
 export function toISODate(date: Date): string {
   const y = date.getFullYear();
@@ -26,8 +27,8 @@ export function formatTurkishDate(isoDate: string): string {
   const dt = new Date(y, m - 1, d);
   const monthLabel = TURKISH_MONTHS[m - 1] || '';
 
-  if (isoDate === todayIso) return `Bugün • ${d} ${monthLabel}`;
-  if (isoDate === tomorrowIso) return `Yarın • ${d} ${monthLabel}`;
+  if (isoDate === todayIso) return tt("Bugün • {0} {1}", d, monthLabel);
+  if (isoDate === tomorrowIso) return tt("Yarın • {0} {1}", d, monthLabel);
   const dayLabel = TURKISH_DAYS[dt.getDay()] || '';
   return `${dayLabel} • ${d} ${monthLabel}`;
 }

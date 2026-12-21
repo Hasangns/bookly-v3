@@ -8,6 +8,7 @@ import { useBooking } from '@/context/BookingContext';
 import { useTheme } from '@/context/ThemeContext';
 import { directionsUrl, openGoogleCalendar } from '@/utils/calendar';
 import { formatTurkishDate } from '@/utils/dates';
+import { tt } from '@/utils/i18n';
 
 /** Giriş yapmış kullanıcının sıradaki randevusu: yol tarifi, takvime ekle, ayrıntılar. */
 export function LiveAppointmentHUD({ inset = true }: { inset?: boolean }) {
@@ -32,7 +33,7 @@ export function LiveAppointmentHUD({ inset = true }: { inset?: boolean }) {
     <FadeIn>
       <View className={`${inset ? 'mx-4 mb-4' : ''} rounded-xl border p-4 ${isDark ? 'bg-ink-900 border-ink-800' : 'bg-white border-ink-200'}`}>
         <View className="flex-row items-center justify-between">
-          <Text className={`text-xs font-semibold ${isDark ? 'text-ink-400' : 'text-ink-500'}`}>Sıradaki randevun</Text>
+          <Text className={`text-xs font-semibold ${isDark ? 'text-ink-400' : 'text-ink-500'}`}>{tt("Sıradaki randevun")}</Text>
           <Text className={`text-xs font-semibold tabular-nums ${isDark ? 'text-brand-400' : 'text-brand-600'}`}>
             {formatTurkishDate(upcoming.date)} · {upcoming.timeSlot}
           </Text>
@@ -56,12 +57,12 @@ export function LiveAppointmentHUD({ inset = true }: { inset?: boolean }) {
           {business ? (
             <Pressable onPress={() => Linking.openURL(directionsUrl(business))} className={action} accessibilityRole="link">
               <Ionicons name="navigate-outline" size={15} color={iconColor} />
-              <Text className={actionText}>Yol tarifi</Text>
+              <Text className={actionText}>{tt("Yol tarifi")}</Text>
             </Pressable>
           ) : null}
           <Pressable onPress={() => openGoogleCalendar(upcoming, business)} className={action} accessibilityRole="link">
             <Ionicons name="calendar-outline" size={15} color={iconColor} />
-            <Text className={actionText}>Takvime ekle</Text>
+            <Text className={actionText}>{tt("Takvime ekle")}</Text>
           </Pressable>
         </View>
       </View>

@@ -8,14 +8,16 @@ import { ThemeIcon } from '@/components/motion/ThemeIcon';
 import { useBooking } from '@/context/BookingContext';
 import { useTheme } from '@/context/ThemeContext';
 import { DESKTOP_MAX_WIDTH } from '@/hooks/useResponsive';
+import { tt } from '@/utils/i18n';
+import { LanguageSwitch } from '@/components/ui/LanguageSwitch';
 
 type NavItem = { label: string; href: string; match: (p: string) => boolean; auth?: boolean };
 
 const NAV: NavItem[] = [
-  { label: 'Keşfet', href: '/', match: (p) => p === '/' || p.startsWith('/business') || p.startsWith('/hizmet') },
-  { label: 'Randevularım', href: '/bookings', match: (p) => p.startsWith('/bookings'), auth: true },
-  { label: 'İşletmeler için', href: '/isletmeler-icin', match: (p) => p.startsWith('/isletmeler-icin') },
-  { label: 'Yardım', href: '/yardim', match: (p) => p.startsWith('/yardim') || p.startsWith('/iletisim') },
+  { label: tt("Keşfet"), href: '/', match: (p) => p === '/' || p.startsWith('/business') || p.startsWith('/hizmet') },
+  { label: tt("Randevularım"), href: '/bookings', match: (p) => p.startsWith('/bookings'), auth: true },
+  { label: tt("İşletmeler için"), href: '/isletmeler-icin', match: (p) => p.startsWith('/isletmeler-icin') },
+  { label: tt("Yardım"), href: '/yardim', match: (p) => p.startsWith('/yardim') || p.startsWith('/iletisim') },
 ];
 
 /** Masaüstü web üst menüsü (mobildeki alt sekme çubuğunun yerini alır). */
@@ -38,7 +40,7 @@ export function WebTopNav() {
       style={{ position: 'sticky' as any, top: 0, zIndex: 50 } as any}
     >
       <View className="h-[68px] flex-row items-center px-8" style={{ maxWidth: DESKTOP_MAX_WIDTH, width: '100%', alignSelf: 'center' }}>
-        <Pressable onPress={() => router.push('/')} accessibilityRole="link" accessibilityLabel="Bookly ana sayfa">
+        <Pressable onPress={() => router.push('/')} accessibilityRole="link" accessibilityLabel={tt("Bookly ana sayfa")}>
           <Logo size={30} inverted={isDark} />
         </Pressable>
 
@@ -73,17 +75,20 @@ export function WebTopNav() {
           {user.isLoggedIn && currentUserRole === 'business_owner' && (
             <Pressable onPress={() => router.push('/owner/dashboard')} className={outlineBtn} style={{ gap: 6 }}>
               <Ionicons name="storefront-outline" size={16} color={iconColor} />
-              <Text className={`text-sm font-semibold ${isDark ? 'text-ink-100' : 'text-ink-900'}`}>İşletme paneli</Text>
+              <Text className={`text-sm font-semibold ${isDark ? 'text-ink-100' : 'text-ink-900'}`}>{tt("İşletme paneli")}</Text>
             </Pressable>
           )}
           {user.isLoggedIn && currentUserRole === 'admin' && (
             <Pressable onPress={() => router.push('/profile')} className={outlineBtn} style={{ gap: 6 }}>
               <Ionicons name="shield-checkmark-outline" size={16} color={iconColor} />
-              <Text className={`text-sm font-semibold ${isDark ? 'text-ink-100' : 'text-ink-900'}`}>Yönetim</Text>
+              <Text className={`text-sm font-semibold ${isDark ? 'text-ink-100' : 'text-ink-900'}`}>{tt("Yönetim")}</Text>
             </Pressable>
           )}
 
-          <Pressable onPress={toggleTheme} className={iconBtn} accessibilityRole="button" accessibilityLabel={isDark ? 'Açık temaya geç' : 'Koyu temaya geç'}>
+          <View className="mr-1">
+            <LanguageSwitch />
+          </View>
+          <Pressable onPress={toggleTheme} className={iconBtn} accessibilityRole="button" accessibilityLabel={isDark ? tt("Açık temaya geç") : tt("Koyu temaya geç")}>
             <ThemeIcon isDark={isDark} size={19} />
           </Pressable>
 
@@ -93,7 +98,7 @@ export function WebTopNav() {
                 onPress={() => router.push('/notifications')}
                 className={iconBtn}
                 accessibilityRole="button"
-                accessibilityLabel={`Bildirimler${unread ? `, ${unread} okunmamış` : ''}`}
+                accessibilityLabel={tt("Bildirimler{0}", unread ? tt(", {0} okunmamış", unread) : '')}
               >
                 <Ionicons name="notifications-outline" size={20} color={iconColor} />
                 {unread > 0 && (
@@ -107,7 +112,7 @@ export function WebTopNav() {
                 className={`flex-row items-center pl-1 pr-3 h-10 rounded-lg ml-1 ${isDark ? 'hover:bg-ink-800' : 'hover:bg-ink-100'}`}
                 style={{ gap: 8 }}
                 accessibilityRole="link"
-                accessibilityLabel="Hesabım"
+                accessibilityLabel={tt("Hesabım")}
               >
                 <View className={`h-8 w-8 rounded-full overflow-hidden items-center justify-center ${isDark ? 'bg-ink-800' : 'bg-ink-200'}`}>
                   <Text className={`text-xs font-bold ${isDark ? 'text-ink-100' : 'text-ink-700'}`}>
@@ -129,14 +134,14 @@ export function WebTopNav() {
                 className={`h-10 px-4 rounded-lg justify-center ml-1 ${isDark ? 'hover:bg-ink-800' : 'hover:bg-ink-100'}`}
                 accessibilityRole="button"
               >
-                <Text className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-ink-900'}`}>Giriş yap</Text>
+                <Text className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-ink-900'}`}>{tt("Giriş yap")}</Text>
               </Pressable>
               <Pressable
                 onPress={() => router.push({ pathname: '/auth/modal', params: { mode: 'register' } } as any)}
                 className="h-10 px-4 rounded-lg justify-center bg-brand-600 hover:bg-brand-700"
                 accessibilityRole="button"
               >
-                <Text className="text-sm font-semibold text-white">Kayıt ol</Text>
+                <Text className="text-sm font-semibold text-white">{tt("Kayıt ol")}</Text>
               </Pressable>
             </>
           )}

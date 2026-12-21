@@ -8,6 +8,7 @@ import { useFeedback } from '@/context/FeedbackContext';
 import { useTheme } from '@/context/ThemeContext';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { CoverImage } from '@/components/ui/CoverImage';
+import { tt } from '@/utils/i18n';
 
 export default function FavoritesScreen() {
   const router = useRouter();
@@ -20,13 +21,13 @@ export default function FavoritesScreen() {
   return (
     <SafeAreaView className={`flex-1 ${isDark ? 'bg-ink-950' : 'bg-ink-50'}`} edges={['top', 'bottom']}>
       <View className="w-full self-center max-w-5xl flex-1">
-        <PageHeader title="Favori İşletmelerim" />
+        <PageHeader title={tt("Favori İşletmelerim")} />
 
         <ScrollView className="p-4" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 60 }}>
           <View className="mb-4">
-            <Text className={`text-xl font-bold ${isDark ? 'text-white' : 'text-ink-900'}`}>Favori İşletmelerim</Text>
+            <Text className={`text-xl font-bold ${isDark ? 'text-white' : 'text-ink-900'}`}>{tt("Favori İşletmelerim")}</Text>
             <Text className={`text-xs mt-0.5 ${isDark ? 'text-ink-400' : 'text-ink-500'}`}>
-              Sık ziyaret ettiğiniz ve kaydettiğiniz stüdyolar ({favoriteBusinesses.length})
+              {tt("Sık ziyaret ettiğiniz ve kaydettiğiniz stüdyolar (")}{favoriteBusinesses.length})
             </Text>
           </View>
 
@@ -39,12 +40,12 @@ export default function FavoritesScreen() {
               <View className={`w-16 h-16 rounded-full items-center justify-center mb-3 ${isDark ? 'bg-rose-950/60' : 'bg-rose-50'}`}>
                 <Ionicons name="heart-outline" size={32} color="#E11D48" />
               </View>
-              <Text className={`text-base font-bold ${isDark ? 'text-white' : 'text-ink-800'}`}>Henüz favoriniz yok</Text>
+              <Text className={`text-base font-bold ${isDark ? 'text-white' : 'text-ink-800'}`}>{tt("Henüz favoriniz yok")}</Text>
               <Text className={`text-xs text-center mt-1 px-8 ${isDark ? 'text-ink-400' : 'text-ink-500'}`}>
-                Keşfet veya harita ekranında beğendiğiniz işletmeleri kalp simgesine basarak buraya ekleyebilirsiniz.
+                {tt("Keşfet veya harita ekranında beğendiğiniz işletmeleri kalp simgesine basarak buraya ekleyebilirsiniz.")}
               </Text>
               <TouchableOpacity onPress={() => router.push('/' as any)} className="mt-4 px-5 py-2.5 bg-brand-600 rounded-xl">
-                <Text className="text-white text-xs font-bold">Hizmetleri Keşfet</Text>
+                <Text className="text-white text-xs font-bold">{tt("Hizmetleri Keşfet")}</Text>
               </TouchableOpacity>
             </View>
           ) : (
@@ -57,7 +58,7 @@ export default function FavoritesScreen() {
                     }`}
                   >
                     <View className="flex-row items-center">
-                      <CoverImage alt={`${b.name} fotoğrafı`} uri={b.imageUrl} categoryId={b.categoryId} className="w-16 h-16 rounded-2xl mr-3" iconSize={24} />
+                      <CoverImage alt={tt("{0} fotoğrafı", b.name)} uri={b.imageUrl} categoryId={b.categoryId} className="w-16 h-16 rounded-2xl mr-3" iconSize={24} />
                       <View className="flex-1">
                         <Text className={`text-sm font-bold ${isDark ? 'text-white' : 'text-ink-900'}`} numberOfLines={1}>
                           {b.name}
@@ -84,7 +85,7 @@ export default function FavoritesScreen() {
                       <TouchableOpacity
                         onPress={() => {
                           toggleFavorite(b.id);
-                          showToast('Favorilerden Çıkarıldı', b.name, 'info');
+                          showToast(tt("Favorilerden Çıkarıldı"), b.name, 'info');
                         }}
                         className="p-2"
                       >
@@ -99,14 +100,14 @@ export default function FavoritesScreen() {
                           isDark ? 'bg-ink-800 border-ink-700' : 'bg-ink-100 border-ink-200'
                         }`}
                       >
-                        <Text className={`text-xs font-bold ${isDark ? 'text-ink-200' : 'text-ink-700'}`}>Detay</Text>
+                        <Text className={`text-xs font-bold ${isDark ? 'text-ink-200' : 'text-ink-700'}`}>{tt("Detay")}</Text>
                       </TouchableOpacity>
 
                       <TouchableOpacity
                         onPress={() => router.push(`/booking/${b.id}` as any)}
                         className="flex-1 py-2 bg-brand-600 rounded-xl items-center shadow-sm"
                       >
-                        <Text className="text-xs font-bold text-white">Randevu Al</Text>
+                        <Text className="text-xs font-bold text-white">{tt("Randevu Al")}</Text>
                       </TouchableOpacity>
                     </View>
                   </View>

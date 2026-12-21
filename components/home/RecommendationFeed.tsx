@@ -6,6 +6,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { BusinessCard } from '@/components/home/BusinessCard';
 import { useResponsive } from '@/hooks/useResponsive';
 import type { Business } from '@/types';
+import { tt } from '@/utils/i18n';
 
 type RecommendationFeedProps = {
   title: string;
@@ -54,7 +55,7 @@ export function RecommendationFeed({
   title,
   subtitle,
   businesses,
-  emptyMessage = 'Bu filtreye uygun işletme bulunamadı.',
+  emptyMessage = tt("Bu filtreye uygun işletme bulunamadı."),
   onBusinessPress,
   total,
   action,
@@ -73,7 +74,7 @@ export function RecommendationFeed({
           {subtitle ? <Text className={`mt-1 text-sm ${isDark ? 'text-ink-400' : 'text-ink-500'}`}>{subtitle}</Text> : null}
         </View>
         <View className="flex-row items-center" style={{ gap: 16 }}>
-          <Text className={`text-sm tabular-nums ${isDark ? 'text-ink-400' : 'text-ink-500'}`}>{total ?? businesses.length} işletme</Text>
+          <Text className={`text-sm tabular-nums ${isDark ? 'text-ink-400' : 'text-ink-500'}`}>{total ?? businesses.length} {tt("işletme")}</Text>
           {action}
         </View>
       </View>

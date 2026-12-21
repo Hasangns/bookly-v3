@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 
 import { useBooking } from '@/context/BookingContext';
 import { useTheme } from '@/context/ThemeContext';
+import { tt } from '@/utils/i18n';
 
 /** Sunucuya ulaşılamadığında üstte görünen ince uyarı: ziyaretçiye işlemlerin neden çalışmadığını söyler. */
 export function DemoBanner() {
@@ -17,7 +18,7 @@ export function DemoBanner() {
     >
       <Ionicons name="information-circle-outline" size={15} color={isDark ? '#A39A8E' : '#4E463E'} />
       <Text className={`text-xs text-center flex-shrink ${isDark ? 'text-ink-300' : 'text-ink-600'}`}>
-        Bookly sunucusuna şu an ulaşılamıyor. Giriş, randevu ve yorum işlemleri bağlantı gelince yeniden çalışır.
+        {tt("Bookly sunucusuna şu an ulaşılamıyor. Giriş, randevu ve yorum işlemleri bağlantı gelince yeniden çalışır.")}
       </Text>
     </View>
   );

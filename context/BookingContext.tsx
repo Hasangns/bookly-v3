@@ -27,6 +27,7 @@ import { getRelativeISODate, normalizeMockSlots } from '@/utils/dates';
 import { loadStoredJSON, removeStoredKey, saveStoredJSON } from '@/utils/storage';
 import { api, ApiError, checkHealth, getToken, NetworkError, setToken } from '@/utils/api';
 import { photosFor } from '@/data/photos';
+import { tServer, tt } from '@/utils/i18n';
 
 const STORAGE_KEY = 'bookly_app_state_v2';
 
@@ -80,11 +81,11 @@ function relativeDate(iso: string): string {
   const t = Date.parse(iso);
   if (!t) return iso;
   const days = Math.floor((Date.now() - t) / 86400000);
-  if (days <= 0) return 'Bugün';
-  if (days === 1) return 'Dün';
-  if (days < 7) return `${days} gün önce`;
-  if (days < 30) return `${Math.floor(days / 7)} hafta önce`;
-  return `${Math.floor(days / 30)} ay önce`;
+  if (days <= 0) return tt("Bugün");
+  if (days === 1) return tt("Dün");
+  if (days < 7) return tt("{0} gün önce", days);
+  if (days < 30) return tt("{0} hafta önce", Math.floor(days / 7));
+  return tt("{0} ay önce", Math.floor(days / 30));
 }
 /** Sunucudaki ortak veriyi (onaylar, sahip düzenlemeleri, yeni işletmeler, yorumlar) işletme listesine uygular. */
 function applyBusinessState(prev: Business[], st: BusinessState): Business[] {
@@ -255,7 +256,7 @@ const INITIAL_NOTIFICATIONS: NotificationItem[] = [
     title: 'İşletme Doğrulama Bildirimi',
     message: 'Selin Kuaför belgeleri incelenip onaylandı.',
     type: 'verification_update',
-    timestamp: 'Dün',
+    timestamp: tt("Dün"),
     read: true,
   },
 ];
@@ -546,10 +547,10 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
     const clean = code.trim().toUpperCase();
     const found = initialCoupons.find((c) => c.code === clean);
     if (!found) {
-      return { valid: false, discount: 0, message: 'Geçersiz kupon kodu.' };
+      return { valid: false, discount: 0, message: tt("Geçersiz kupon kodu.") };
     }
     if (found.minSpend && amount < found.minSpend) {
-      return { valid: false, discount: 0, message: `Bu kupon en az ${found.minSpend} ₺ harcamalarda geçerlidir.` };
+      return { valid: false, discount: 0, message: tt("Bu kupon en az {0} ₺ harcamalarda geçerlidir.", found.minSpend) };
     }
     const discount = found.discountPercent
       ? Number(((amount * found.discountPercent) / 100).toFixed(2))
@@ -572,9 +573,9 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
       id: `nw-${Date.now()}`,
       recipient: 'customer',
       title: 'Şans Çarkı Ödülü Kazandınız!',
-      message: `Tebrikler! ${picked.prize} hesabınıza tanımlandı.`,
+      message: tt("Tebrikler! {0} hesabınıza tanımlandı.", picked.prize),
       type: 'ai_alert',
-      timestamp: 'Şimdi',
+      timestamp: tt("Şimdi"),
       read: false,
     };
     setNotifications((prev) => [notif, ...prev]);
@@ -601,7 +602,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
       amount,
       message,
       code: `GIFT-${Math.floor(1000 + Math.random() * 9000)}-${amount}`,
-      createdAt: 'Bugün',
+      createdAt: tt("Bugün"),
     };
     setGiftCards((prev) => [newCard, ...prev]);
     pushToServer('/api/loyalty/gift-cards', 'POST', { recipientName, recipientEmail, amount, message });
@@ -609,10 +610,10 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
     const notif: NotificationItem = {
       id: `ngc-${Date.now()}`,
       recipient: 'customer',
-      title: 'Hediye Kartı Gönderildi',
-      message: `${recipientName} adına ${amount} ₺ değerindeki dijital hediye kartınız iletildi.`,
+      title: tt("Hediye Kartı Gönderildi"),
+      message: tt("{0} adına {1} ₺ değerindeki dijital hediye kartınız iletildi.", recipientName, amount),
       type: 'ai_alert',
-      timestamp: 'Şimdi',
+      timestamp: tt("Şimdi"),
       read: false,
     };
     setNotifications((prev) => [notif, ...prev]);
@@ -624,15 +625,15 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
     try {
       const res = await api<{ message: string; appointment: Appointment }>(`/api/appointments/${appointmentId}/reschedule`, { method: 'PUT', body: { date, timeSlot } });
       setAppointments((prev) => prev.map((a) => (a.id === appointmentId ? { ...a, date, timeSlot, status: 'confirmed' } : a)));
-      return { ok: true, message: res.message };
+      return { ok: true, message: tServer(res.message) };
     } catch (e) {
-      return { ok: false, message: e instanceof ApiError ? e.message : 'Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.' };
+      return { ok: false, message: e instanceof ApiError ? e.message : tt("Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.") };
     }
   };
 
   const rescheduleAppointment = (appointmentId: string, newDate: string, newSlot: string) => {
     const targetApt = appointments.find((a) => a.id === appointmentId);
-    if (!targetApt) return { success: false, message: 'Randevu bulunamadı.' };
+    if (!targetApt) return { success: false, message: tt("Randevu bulunamadı.") };
 
     const isConflict = appointments.some(
       (a) =>
@@ -644,7 +645,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
     );
 
     if (isConflict) {
-      return { success: false, message: 'Seçtiğiniz yeni saat dilimi az önce doldu.' };
+      return { success: false, message: tt("Seçtiğiniz yeni saat dilimi az önce doldu.") };
     }
 
     const oldDate = targetApt.date;
@@ -673,27 +674,27 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
     const notif: NotificationItem = {
       id: `nr-${Date.now()}`,
       recipient: 'customer',
-      title: 'Randevu Tarihiniz Güncellendi',
-      message: `${targetApt.businessName} randevunuz ${newDate} saat ${newSlot} olarak yeniden planlandı.`,
+      title: tt("Randevu Tarihiniz Güncellendi"),
+      message: tt("{0} randevunuz {1} saat {2} olarak yeniden planlandı.", targetApt.businessName, newDate, newSlot),
       type: 'appointment_confirmed',
-      timestamp: 'Şimdi',
+      timestamp: tt("Şimdi"),
       read: false,
     };
     setNotifications((prev) => [notif, ...prev]);
 
-    return { success: true, message: 'Randevunuz başarıyla yeni saate taşındı.' };
+    return { success: true, message: tt("Randevunuz başarıyla yeni saate taşındı.") };
   };
 
   const joinWaitlist = (businessId: string, date: string, slot: string) => {
     const targetBus = businesses.find((b) => b.id === businessId);
-    const busName = targetBus ? targetBus.name : 'İşletme';
+    const busName = targetBus ? targetBus.name : tt("İşletme");
     const notif: NotificationItem = {
       id: `nwl-${Date.now()}`,
       recipient: 'customer',
-      title: 'Bekleme Listesine Eklendiniz',
-      message: `${busName} için ${date} ${slot} saatinde boşluk oluşursa size öncelikli bildirim iletilecektir.`,
+      title: tt("Bekleme Listesine Eklendiniz"),
+      message: tt("{0} için {1} {2} saatinde boşluk oluşursa size öncelikli bildirim iletilecektir.", busName, date, slot),
       type: 'ai_alert',
-      timestamp: 'Şimdi',
+      timestamp: tt("Şimdi"),
       read: false,
     };
     setNotifications((prev) => [notif, ...prev]);
@@ -701,7 +702,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
 
   const sendChatMessage = (businessId: string, text: string) => {
     const targetBus = businesses.find((b) => b.id === businessId);
-    const busName = targetBus ? targetBus.name : 'İşletme';
+    const busName = targetBus ? targetBus.name : tt("İşletme");
     const busImg = targetBus ? targetBus.imageUrl : 'https://images.unsplash.com/photo-1560066984-138dadb4c035?w=200&h=200&fit=crop';
 
     const userMsg: ChatMessage = {
@@ -777,7 +778,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
     setCurrentUserRole(finalRole);
     setUser({
       id: `usr-${Date.now()}`,
-      name: name || (isEmailAdmin ? 'Bookly Sistem Admini' : isEmailOwner ? 'İşletme Sahibi' : 'Hasan Güneş'),
+      name: name || (isEmailAdmin ? tt("Bookly Sistem Admini") : isEmailOwner ? tt("İşletme Sahibi") : 'Hasan Güneş'),
       email,
       role: finalRole,
       avatarUrl: isEmailAdmin
@@ -841,14 +842,14 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
         auth: false,
       });
       const profile = applyServerSession(res.token, res.user);
-      return { ok: true, message: res.message, role: profile.role };
+      return { ok: true, message: tServer(res.message), role: profile.role };
     } catch (e) {
       if (e instanceof ApiError) return { ok: false, message: e.message };
       if (e instanceof NetworkError) {
         setBackendOnline(false);
-        return { ok: false, message: 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.' };
+        return { ok: false, message: tt("Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.") };
       }
-      return { ok: false, message: 'Beklenmeyen bir hata oluştu.' };
+      return { ok: false, message: tt("Beklenmeyen bir hata oluştu.") };
     }
   };
 
@@ -861,14 +862,14 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
         auth: false,
       });
       const profile = applyServerSession(res.token, res.user);
-      return { ok: true, message: res.message, role: profile.role };
+      return { ok: true, message: tServer(res.message), role: profile.role };
     } catch (e) {
       if (e instanceof ApiError) return { ok: false, message: e.message };
       if (e instanceof NetworkError) {
         setBackendOnline(false);
-        return { ok: false, message: 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.' };
+        return { ok: false, message: tt("Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.") };
       }
-      return { ok: false, message: 'Beklenmeyen bir hata oluştu.' };
+      return { ok: false, message: tt("Beklenmeyen bir hata oluştu.") };
     }
   };
 
@@ -887,10 +888,10 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
     try {
       const res = await api<{ message: string; patch: Partial<Business> }>(`/api/businesses/${businessId}`, { method: 'PUT', body: patch });
       setBusinesses((prev) => prev.map((b) => (b.id === businessId ? { ...b, ...res.patch } : b)));
-      return { ok: true, message: res.message };
+      return { ok: true, message: tServer(res.message) };
     } catch (e) {
       if (e instanceof ApiError) return { ok: false, message: e.message };
-      return { ok: false, message: 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.' };
+      return { ok: false, message: tt("Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.") };
     }
   };
 
@@ -900,7 +901,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
       const res = await api<{ url: string }>('/api/owner/photos', { method: 'POST', body: { dataUrl } });
       return { ok: true, url: res.url };
     } catch (e) {
-      return { ok: false, message: e instanceof ApiError ? e.message : 'Fotoğraf yüklenemedi. Bağlantını kontrol et.' };
+      return { ok: false, message: e instanceof ApiError ? e.message : tt("Fotoğraf yüklenemedi. Bağlantını kontrol et.") };
     }
   };
 
@@ -909,10 +910,10 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
     try {
       const res = await api<{ message: string }>('/api/reviews', { method: 'POST', body: { appointmentId, rating, comment } });
       await refreshBusinessState();
-      return { ok: true, message: res.message };
+      return { ok: true, message: tServer(res.message) };
     } catch (e) {
       if (e instanceof ApiError) return { ok: false, message: e.message };
-      return { ok: false, message: 'Sunucuya ulaşılamadı. Yorumun gönderilemedi, biraz sonra tekrar dene.' };
+      return { ok: false, message: tt("Sunucuya ulaşılamadı. Yorumun gönderilemedi, biraz sonra tekrar dene.") };
     }
   };
 
@@ -942,14 +943,14 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
         setSelectedBusinessId(res.business.id);
       }
       const profile = applyServerSession(res.token, { ...res.user, ...extra, linkedBusinessId: res.user?.linkedBusinessId });
-      return { ok: true, message: res.message, role: profile.role };
+      return { ok: true, message: tServer(res.message), role: profile.role };
     } catch (e) {
       if (e instanceof ApiError) return { ok: false, message: e.message };
       if (e instanceof NetworkError) {
         setBackendOnline(false);
-        return { ok: false, message: 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.' };
+        return { ok: false, message: tt("Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.") };
       }
-      return { ok: false, message: 'Beklenmeyen bir hata oluştu.' };
+      return { ok: false, message: tt("Beklenmeyen bir hata oluştu.") };
     }
   };
 
@@ -966,10 +967,10 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
     try {
       const res = await api<{ message: string }>('/api/auth/me', { method: 'DELETE' });
       logout();
-      return { ok: true, message: res.message };
+      return { ok: true, message: tServer(res.message) };
     } catch (e) {
       if (e instanceof ApiError) return { ok: false, message: e.message };
-      return { ok: false, message: 'Sunucuya ulaşılamadı. Hesabın silinmedi; bağlantı gelince tekrar dene.' };
+      return { ok: false, message: tt("Sunucuya ulaşılamadı. Hesabın silinmedi; bağlantı gelince tekrar dene.") };
     }
   };
 
@@ -1011,7 +1012,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
     setChatMessages([]);
     setUser({
       id: 'guest',
-      name: 'Misafir Kullanıcı',
+      name: tt("Misafir Kullanıcı"),
       email: '',
       role: 'customer',
       avatarUrl: '',
@@ -1032,18 +1033,18 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
     try {
       const res = await api<{ message: string; user: any }>('/api/auth/me', { method: 'PUT', body: fields });
       setUser((prev) => ({ ...prev, ...toUserProfile(res.user, userInterests) }));
-      return { ok: true, message: res.message };
+      return { ok: true, message: tServer(res.message) };
     } catch (e) {
-      return { ok: false, message: e instanceof ApiError ? e.message : 'Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.' };
+      return { ok: false, message: e instanceof ApiError ? e.message : tt("Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.") };
     }
   };
 
   const changePassword = async (currentPassword: string, newPassword: string): Promise<{ ok: boolean; message: string }> => {
     try {
       const res = await api<{ message: string }>('/api/auth/password', { method: 'PUT', body: { currentPassword, newPassword } });
-      return { ok: true, message: res.message };
+      return { ok: true, message: tServer(res.message) };
     } catch (e) {
-      return { ok: false, message: e instanceof ApiError ? e.message : 'Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.' };
+      return { ok: false, message: e instanceof ApiError ? e.message : tt("Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.") };
     }
   };
 
@@ -1073,15 +1074,15 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
     personCount?: number;
     durationMinutes?: number;
   }): Promise<{ ok: boolean; message: string; appointmentId?: string; needLogin?: boolean }> => {
-    if (!user.isLoggedIn) return { ok: false, needLogin: true, message: 'Randevu almak için giriş yap.' };
-    if (p.business.isOpenForBooking === false) return { ok: false, message: 'Bu işletme şu an yeni randevu almıyor.' };
+    if (!user.isLoggedIn) return { ok: false, needLogin: true, message: tt("Randevu almak için giriş yap.") };
+    if (p.business.isOpenForBooking === false) return { ok: false, message: tt("Bu işletme şu an yeni randevu almıyor.") };
     const count = Math.max(1, p.personCount || 1);
     const body = {
       id: `apt-${Date.now()}`,
       businessId: p.business.id,
       businessName: p.business.name,
       businessImage: p.business.imageUrl,
-      serviceName: count > 1 ? `${p.serviceName} (${count} kişi)` : p.serviceName,
+      serviceName: count > 1 ? tt("{0} ({1} kişi)", p.serviceName, count) : p.serviceName,
       price: p.unitPrice * count,
       date: p.date,
       timeSlot: p.timeSlot,
@@ -1094,10 +1095,10 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
       const res = await api<{ appointment: Appointment }>('/api/appointments', { method: 'POST', body });
       setAppointments((prev) => [res.appointment, ...prev.filter((a) => a.id !== res.appointment.id)]);
       setLoyaltyPoints((v) => v + 30);
-      return { ok: true, message: 'Randevun oluşturuldu.', appointmentId: res.appointment.id };
+      return { ok: true, message: tt("Randevun oluşturuldu."), appointmentId: res.appointment.id };
     } catch (e) {
-      if (e instanceof ApiError) return { ok: false, message: e.status === 401 ? 'Oturumun sona ermiş. Tekrar giriş yap.' : e.message, needLogin: e.status === 401 };
-      return { ok: false, message: 'Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.' };
+      if (e instanceof ApiError) return { ok: false, message: e.status === 401 ? tt("Oturumun sona ermiş. Tekrar giriş yap.") : e.message, needLogin: e.status === 401 };
+      return { ok: false, message: tt("Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.") };
     }
   };
 
@@ -1111,7 +1112,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
     paymentCardLabel,
     couponCode,
     discountAmount = 0,
-    staffMemberName = 'Fark Etmez / İlk Müsait Uzman',
+    staffMemberName = tt("Fark Etmez / İlk Müsait Uzman"),
     personCount = 1,
   }: {
     business: Business;
@@ -1129,7 +1130,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
     if (business.isOpenForBooking === false) {
       return {
         success: false,
-        message: 'Bu işletme şu anda geçici olarak yeni randevu alımını durdurmuştur.',
+        message: tt("Bu işletme şu anda geçici olarak yeni randevu alımını durdurmuştur."),
       };
     }
 
@@ -1142,7 +1143,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
     );
 
     if (isConflict) {
-      return { success: false, message: 'Bu saat dilimi az önce doldu. Lütfen başka bir saat seçin.' };
+      return { success: false, message: tt("Bu saat dilimi az önce doldu. Lütfen başka bir saat seçin.") };
     }
 
     const calculatedTotal = Math.max(0, price * personCount - discountAmount);
@@ -1152,7 +1153,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
       businessId: business.id,
       businessName: business.name,
       businessImage: business.imageUrl,
-      serviceName: personCount > 1 ? `${serviceName} (${personCount} Kişi)` : serviceName,
+      serviceName: personCount > 1 ? tt("{0} ({1} Kişi)", serviceName, personCount) : serviceName,
       price: calculatedTotal,
       date,
       timeSlot,
@@ -1171,7 +1172,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
       // Başka bir cihazdan aynı saat alınmışsa yerel randevuyu geri al
       setAppointments((prev) => prev.map((a) => (a.id === aptId ? { ...a, status: 'cancelled' } : a)));
       setNotifications((prev) => [
-        { id: `nconf-${Date.now()}`, recipient: 'customer', title: 'Saat dolu', message: msg, type: 'appointment_cancelled', timestamp: 'Şimdi', read: false },
+        { id: `nconf-${Date.now()}`, recipient: 'customer', title: tt("Saat dolu"), message: msg, type: 'appointment_cancelled', timestamp: tt("Şimdi"), read: false },
         ...prev,
       ]);
     });
@@ -1180,7 +1181,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
       id: `rcp-${Date.now()}`,
       appointmentId: aptId,
       businessName: business.name,
-      serviceName: personCount > 1 ? `${serviceName} (${personCount} Kişi)` : serviceName,
+      serviceName: personCount > 1 ? tt("{0} ({1} Kişi)", serviceName, personCount) : serviceName,
       subtotal: Number((calculatedTotal * 0.8333).toFixed(2)),
       vat: Number((calculatedTotal * 0.1667).toFixed(2)),
       total: calculatedTotal,
@@ -1214,24 +1215,24 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
     const cNotif: NotificationItem = {
       id: `nc-${Date.now()}`,
       recipient: 'customer',
-      title: 'Randevunuz Onaylandı (+30 Puan Kazandınız)',
-      message: `${business.name} randevunuz oluşturuldu (${date} ${timeSlot}). Uzman: ${staffMemberName}`,
+      title: tt("Randevunuz Onaylandı (+30 Puan Kazandınız)"),
+      message: tt("{0} randevunuz oluşturuldu ({1} {2}). Uzman: {3}", business.name, date, timeSlot, staffMemberName),
       type: 'appointment_confirmed',
-      timestamp: 'Şimdi',
+      timestamp: tt("Şimdi"),
       read: false,
     };
     const oNotif: NotificationItem = {
       id: `no-${Date.now() + 1}`,
       recipient: 'business_owner',
-      title: 'Yeni Randevu Talebi',
-      message: `${serviceName} (${personCount} Kişi) randevusu alındı: ${date} ${timeSlot}`,
+      title: tt("Yeni Randevu Talebi"),
+      message: tt("{0} ({1} Kişi) randevusu alındı: {2} {3}", serviceName, personCount, date, timeSlot),
       type: 'appointment_confirmed',
-      timestamp: 'Şimdi',
+      timestamp: tt("Şimdi"),
       read: false,
     };
 
     setNotifications((prev) => [cNotif, oNotif, ...prev]);
-    return { success: true, message: 'Randevu başarıyla oluşturuldu.', appointmentId: aptId };
+    return { success: true, message: tt("Randevu başarıyla oluşturuldu."), appointmentId: aptId };
   };
 
   const cancelAppointment = (id: string) => {
@@ -1264,10 +1265,10 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
       const notif: NotificationItem = {
         id: `ncan-${Date.now()}`,
         recipient: 'customer',
-        title: 'Randevu İptal Edildi',
-        message: `${target.businessName} (${target.date} ${target.timeSlot}) randevunuz iptal edildi.`,
+        title: tt("Randevu İptal Edildi"),
+        message: tt("{0} ({1} {2}) randevunuz iptal edildi.", target.businessName, target.date, target.timeSlot),
         type: 'appointment_cancelled',
-        timestamp: 'Şimdi',
+        timestamp: tt("Şimdi"),
         read: false,
       };
       setNotifications((prev) => [notif, ...prev]);
@@ -1289,10 +1290,10 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
       const notif: NotificationItem = {
         id: `ncmp-${Date.now()}`,
         recipient: 'customer',
-        title: 'Hizmet Tamamlandı',
-        message: `${target.businessName} randevun tamamlandı. Deneyimini Randevularım sayfasından değerlendirebilirsin.`,
+        title: tt("Hizmet Tamamlandı"),
+        message: tt("{0} randevun tamamlandı. Deneyimini Randevularım sayfasından değerlendirebilirsin.", target.businessName),
         type: 'appointment_confirmed',
-        timestamp: 'Şimdi',
+        timestamp: tt("Şimdi"),
         read: false,
       };
       setNotifications((prev) => [notif, ...prev]);
@@ -1310,7 +1311,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
       userName,
       source: 'bookly_internal',
       rating,
-      date: 'Az önce',
+      date: tt("Az önce"),
       comment: reviewText,
     };
 

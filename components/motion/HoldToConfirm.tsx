@@ -5,6 +5,7 @@ import { Animated, Easing, Pressable, Text, View } from 'react-native';
 import { useTheme } from '@/context/ThemeContext';
 
 import { useReducedMotion } from './useReducedMotion';
+import { tt } from '@/utils/i18n';
 
 type Props = {
   label: string;
@@ -23,7 +24,7 @@ type Props = {
  */
 export function HoldToConfirm({
   label,
-  holdingLabel = 'Basılı tut…',
+  holdingLabel = tt("Basılı tut…"),
   onConfirm,
   icon = 'close-circle-outline',
   durationMs = 1100,
@@ -66,7 +67,7 @@ export function HoldToConfirm({
       onPressOut={cancel}
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
       accessibilityRole="button"
-      accessibilityLabel={`${label}. Onaylamak için basılı tutun`}
+      accessibilityLabel={tt("{0}. Onaylamak için basılı tutun", label)}
       accessibilityActions={[{ name: 'activate', label }]}
       onAccessibilityAction={() => onConfirm()}
       style={{ borderColor: color, backgroundColor: soft }}

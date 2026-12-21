@@ -13,6 +13,7 @@ import { useFeedback } from '@/context/FeedbackContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useResponsive } from '@/hooks/useResponsive';
 import { api, ApiError } from '@/utils/api';
+import { tt, locale } from '@/utils/i18n';
 
 type Msg = { id: string; from: 'customer' | 'business'; text: string; createdAt: string; readAt?: string };
 
@@ -44,7 +45,7 @@ export default function ConversationPage() {
       setCustomerName(r.customerName);
       setError(null);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Sunucuya ulaşılamadı.');
+      setError(e instanceof ApiError ? e.message : tt("Sunucuya ulaşılamadı."));
     }
   }, [path, user.isLoggedIn, blocked]);
 
@@ -67,7 +68,7 @@ export default function ConversationPage() {
       setMsgs((m) => [...(m || []), r.message]);
       setText('');
     } catch (e) {
-      showToast('Gönderilemedi', e instanceof ApiError ? e.message : 'Sunucuya ulaşılamadı.', 'error');
+      showToast(tt("Gönderilemedi"), e instanceof ApiError ? e.message : tt("Sunucuya ulaşılamadı."), 'error');
     } finally {
       setSending(false);
     }
@@ -75,16 +76,16 @@ export default function ConversationPage() {
 
   const strong = isDark ? 'text-white' : 'text-ink-950';
   const muted = isDark ? 'text-ink-400' : 'text-ink-500';
-  const title = owner ? customerName || 'Müşteri' : business?.name || 'İşletme';
+  const title = owner ? customerName || tt("Müşteri") : business?.name || tt("İşletme");
 
   return (
     <SafeAreaView className={`flex-1 ${isDark ? 'bg-ink-950' : 'bg-ink-50'}`} edges={isDesktop ? [] : ['top', 'bottom']}>
-      <Seo title={`Mesajlar · ${title}`} noindex />
+      <Seo title={tt("Mesajlar · {0}", title)} noindex />
       {isDesktop ? null : <PageHeader title={title} />}
       <View className="flex-1 w-full self-center" style={{ maxWidth: 760, paddingHorizontal: isDesktop ? 32 : 0 }}>
         {isDesktop ? (
           <View className={`flex-row items-center pt-10 pb-4 border-b ${isDark ? 'border-ink-800' : 'border-ink-200'}`} style={{ gap: 14 }}>
-            <Pressable onPress={() => router.push('/chat' as any)} accessibilityRole="link" accessibilityLabel="Tüm mesajlar">
+            <Pressable onPress={() => router.push('/chat' as any)} accessibilityRole="link" accessibilityLabel={tt("Tüm mesajlar")}>
               <Ionicons name="arrow-back" size={20} color={isDark ? '#E3DBD0' : '#383129'} />
             </Pressable>
             {owner ? null : <CoverImage uri={business?.imageUrl} categoryId={business?.categoryId} className="h-10 w-10 rounded-full" iconSize={14} />}
@@ -94,7 +95,7 @@ export default function ConversationPage() {
               </Text>
               {!owner && business ? (
                 <Pressable onPress={() => router.push(`/business/${business.id}` as any)} accessibilityRole="link">
-                  <Text className={`text-[13px] underline ${muted}`}>İşletme sayfası</Text>
+                  <Text className={`text-[13px] underline ${muted}`}>{tt("İşletme sayfası")}</Text>
                 </Pressable>
               ) : null}
             </View>
@@ -103,23 +104,23 @@ export default function ConversationPage() {
 
         {!user.isLoggedIn ? (
           <View className="p-6">
-            <Text className={`text-[15px] ${strong}`}>Mesaj göndermek için giriş yap.</Text>
+            <Text className={`text-[15px] ${strong}`}>{tt("Mesaj göndermek için giriş yap.")}</Text>
             <View className="flex-row mt-4">
-              <Button label="Giriş yap" variant="dark" onPress={() => router.push('/auth/modal?mode=login' as any)} />
+              <Button label={tt("Giriş yap")} variant="dark" onPress={() => router.push('/auth/modal?mode=login' as any)} />
             </View>
           </View>
         ) : blocked ? (
           <View className="p-6">
             <Text className={`text-[15px] leading-6 ${strong}`}>
               {currentUserRole === 'admin'
-                ? 'Yönetici hesabıyla işletmelere mesaj gönderilemez. Mesajlaşma müşteri ile işletme arasındadır; denemek için müşteri hesabıyla giriş yap.'
-                : 'İşletme hesabıyla başka işletmelere mesaj gönderilemez. Müşterilerinden gelen mesajları işletme panelindeki Mesajlar bölümünde görebilirsin.'}
+                ? tt("Yönetici hesabıyla işletmelere mesaj gönderilemez. Mesajlaşma müşteri ile işletme arasındadır; denemek için müşteri hesabıyla giriş yap.")
+                : tt("İşletme hesabıyla başka işletmelere mesaj gönderilemez. Müşterilerinden gelen mesajları işletme panelindeki Mesajlar bölümünde görebilirsin.")}
             </Text>
             <View className="flex-row mt-4">
               {owner ? (
-                <Button label="İşletme paneline git" variant="dark" onPress={() => router.push('/owner/dashboard' as any)} />
+                <Button label={tt("İşletme paneline git")} variant="dark" onPress={() => router.push('/owner/dashboard' as any)} />
               ) : (
-                <Button label="Geri dön" variant="dark" onPress={() => (router.canGoBack() ? router.back() : router.replace('/' as any))} />
+                <Button label={tt("Geri dön")} variant="dark" onPress={() => (router.canGoBack() ? router.back() : router.replace('/' as any))} />
               )}
             </View>
           </View>
@@ -129,7 +130,7 @@ export default function ConversationPage() {
               {error ? <Text className="text-[14px] text-red-600">{error}</Text> : null}
               {msgs && msgs.length === 0 ? (
                 <Text className={`text-[14px] text-center mt-8 ${muted}`}>
-                  {owner ? 'Bu müşteriyle henüz mesaj yok.' : `${title} işletmesine randevu, fiyat ya da müsaitlik hakkında soru sorabilirsin. Cevaplar Mesajlar sayfana gelir.`}
+                  {owner ? tt("Bu müşteriyle henüz mesaj yok.") : tt("{0} işletmesine randevu, fiyat ya da müsaitlik hakkında soru sorabilirsin. Cevaplar Mesajlar sayfana gelir.", title)}
                 </Text>
               ) : null}
               {(msgs || []).map((m) => {
@@ -140,8 +141,8 @@ export default function ConversationPage() {
                       <Text className={`text-[15px] leading-5 ${mine ? 'text-white' : strong}`}>{m.text}</Text>
                     </View>
                     <Text className={`text-[11px] mt-1 ${mine ? 'text-right' : ''} ${muted}`}>
-                      {new Date(m.createdAt).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
-                      {mine && m.readAt ? ' · Okundu' : ''}
+                      {new Date(m.createdAt).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                      {mine && m.readAt ? tt(" · Okundu") : ''}
                     </Text>
                   </View>
                 );
@@ -151,11 +152,11 @@ export default function ConversationPage() {
               <TextInput
                 value={text}
                 onChangeText={setText}
-                placeholder="Mesajını yaz"
+                placeholder={tt("Mesajını yaz")}
                 placeholderTextColor="#8C8276"
                 multiline
                 maxLength={2000}
-                accessibilityLabel="Mesaj"
+                accessibilityLabel={tt("Mesaj")}
                 onKeyPress={(e: any) => {
                   if (e.nativeEvent.key === 'Enter' && !e.nativeEvent.shiftKey) {
                     e.preventDefault?.();
@@ -164,7 +165,7 @@ export default function ConversationPage() {
                 }}
                 className={`flex-1 min-h-[44px] max-h-[140px] rounded-xl border px-3.5 py-2.5 text-[15px] ${isDark ? 'bg-ink-900 border-ink-700 text-white' : 'bg-white border-ink-300 text-ink-950'}`}
               />
-              <Button label="Gönder" icon="send" loading={sending} disabled={!text.trim()} onPress={send} />
+              <Button label={tt("Gönder")} icon="send" loading={sending} disabled={!text.trim()} onPress={send} />
             </View>
           </>
         )}

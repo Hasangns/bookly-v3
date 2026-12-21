@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import { Seo } from '@/components/seo/Seo';
 import { PageShell } from '@/components/site/PageShell';
 import { useTheme } from '@/context/ThemeContext';
+import { tt } from '@/utils/i18n';
 
 export type LegalSection = { heading: string; body: string[] };
 
@@ -24,11 +25,10 @@ export function LegalPage({
   return (
     <PageShell title={title} heading={title}>
       <Seo title={title} description={intro.slice(0, 155)} path={path} />
-      <Text className={`text-sm mt-3 ${isDark ? 'text-ink-400' : 'text-ink-500'}`}>Son güncelleme: {updated}</Text>
+      <Text className={`text-sm mt-3 ${isDark ? 'text-ink-400' : 'text-ink-500'}`}>{tt("Son güncelleme:")}{" "}{updated}</Text>
       <View className={`border-l-2 pl-4 py-1 mt-6 ${isDark ? 'border-ink-600' : 'border-ink-300'}`}>
         <Text className={`text-sm leading-6 ${isDark ? 'text-ink-300' : 'text-ink-600'}`}>
-          Bu metin bir okul projesi için hazırlanmış örnek metindir. Gerçek bir hizmette kullanılmadan önce bir hukukçu tarafından gözden
-          geçirilmelidir.
+          {tt("Bu metin bir okul projesi için hazırlanmış örnek metindir. Gerçek bir hizmette kullanılmadan önce bir hukukçu tarafından gözden geçirilmelidir.")}
         </Text>
       </View>
       <Text className={`text-[17px] leading-8 mt-8 ${isDark ? 'text-ink-200' : 'text-ink-700'}`}>{intro}</Text>

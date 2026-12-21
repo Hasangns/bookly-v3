@@ -1,3 +1,4 @@
+import { tt } from '@/utils/i18n';
 /**
  * Tarayıcıda fotoğraf seçtirir; en uzun kenarı 1600 piksele küçültüp JPEG (%85) olarak döndürür.
  * Böylece telefondan çekilmiş 10 MB'lık fotoğraflar da hızlıca yüklenir.
@@ -41,10 +42,10 @@ export function pickDocument(): Promise<{ dataUrl: string; name: string; size: n
     input.onchange = () => {
       const file = input.files?.[0];
       if (!file) return resolve(null);
-      if (file.size > 5 * 1024 * 1024) return resolve({ error: 'Dosya 5 MB’tan büyük. Daha küçük bir PDF ya da fotoğraf seç.' });
+      if (file.size > 5 * 1024 * 1024) return resolve({ error: tt("Dosya 5 MB’tan büyük. Daha küçük bir PDF ya da fotoğraf seç.") });
       const reader = new FileReader();
       reader.onload = () => resolve({ dataUrl: String(reader.result), name: file.name, size: file.size });
-      reader.onerror = () => resolve({ error: 'Dosya okunamadı.' });
+      reader.onerror = () => resolve({ error: tt("Dosya okunamadı.") });
       reader.readAsDataURL(file);
     };
     input.click();

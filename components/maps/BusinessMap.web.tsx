@@ -10,6 +10,7 @@ import { useConsent } from '@/context/ConsentContext';
 import { useTheme } from '@/context/ThemeContext';
 import type { Business } from '@/types';
 import { loadGoogleMaps, mapsKey } from '@/utils/googleMaps';
+import { tt } from '@/utils/i18n';
 
 /**
  * Google Haritalar (Maps JavaScript API). Anahtar .env içindeki EXPO_PUBLIC_GOOGLE_MAPS_KEY'den gelir.
@@ -73,7 +74,7 @@ export function BusinessMap({ businesses, fill, height = 280, single, fallback }
         points.forEach((b) => {
           const el = document.createElement('button');
           el.type = 'button';
-          el.setAttribute('aria-label', `${b.name}, ${b.rating.toFixed(1)} puan`);
+          el.setAttribute('aria-label', tt("{0}, {1} puan", b.name, b.rating.toFixed(1)));
           el.textContent = single ? b.name : `★ ${b.rating.toFixed(1)}`;
           el.style.cssText = [
             'font: 600 13px "Instrument Sans", system-ui, sans-serif',
@@ -127,10 +128,10 @@ export function BusinessMap({ businesses, fill, height = 280, single, fallback }
       >
         <Ionicons name="map-outline" size={28} color={isDark ? '#8C8276' : '#655C52'} />
         <Text className={`text-sm text-center leading-6 mt-3 ${isDark ? 'text-ink-300' : 'text-ink-600'}`} style={{ maxWidth: 380 }}>
-          Haritayı göstermek için Google Haritalar yüklenecek. Google bu sırada çerez kullanabilir ve IP adresini işleyebilir.
+          {tt("Haritayı göstermek için Google Haritalar yüklenecek. Google bu sırada çerez kullanabilir ve IP adresini işleyebilir.")}
         </Text>
         <Pressable onPress={allowMaps} accessibilityRole="button" className={`mt-4 h-10 px-4 rounded-lg justify-center ${isDark ? 'bg-white' : 'bg-ink-950'}`}>
-          <Text className={`text-sm font-semibold ${isDark ? 'text-ink-950' : 'text-white'}`}>Haritayı göster</Text>
+          <Text className={`text-sm font-semibold ${isDark ? 'text-ink-950' : 'text-white'}`}>{tt("Haritayı göster")}</Text>
         </Pressable>
       </View>
     );
@@ -138,19 +139,19 @@ export function BusinessMap({ businesses, fill, height = 280, single, fallback }
 
   return (
     <View style={box} className={`rounded-xl overflow-hidden border ${isDark ? 'border-ink-800 bg-ink-900' : 'border-ink-200 bg-ink-100'}`}>
-      <View ref={hostRef} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} accessibilityLabel="Google Haritalar" />
+      <View ref={hostRef} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} accessibilityLabel={tt("Google Haritalar")} />
       {capped && state === 'ready' ? (
         <View pointerEvents="none" className="absolute top-3 left-3 right-3 items-center">
           <View className={`px-3 py-1.5 rounded-full ${isDark ? 'bg-ink-950/90' : 'bg-white/95'} shadow-sm`}>
             <Text className={`text-xs ${isDark ? 'text-ink-200' : 'text-ink-700'}`}>
-              {located.length} işletmeden en çok değerlendirilen {points.length} tanesi gösteriliyor. Şehir seçerek daraltabilirsin.
+              {located.length} {tt("işletmeden en çok değerlendirilen")}{" "}{points.length} {tt("tanesi gösteriliyor. Şehir seçerek daraltabilirsin.")}
             </Text>
           </View>
         </View>
       ) : null}
       {state === 'loading' ? (
         <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
-          <Text className={`text-sm ${isDark ? 'text-ink-400' : 'text-ink-500'}`}>Harita yükleniyor…</Text>
+          <Text className={`text-sm ${isDark ? 'text-ink-400' : 'text-ink-500'}`}>{tt("Harita yükleniyor…")}</Text>
         </View>
       ) : null}
       {selected && !single ? (
@@ -167,7 +168,7 @@ export function BusinessMap({ businesses, fill, height = 280, single, fallback }
                 {selected.name}
               </Text>
               <Text className={`text-[13px] mt-0.5 ${isDark ? 'text-ink-400' : 'text-ink-500'}`} numberOfLines={1}>
-                {categoryName(selected.categoryId)} · {selected.location} · ★ {selected.rating.toFixed(1)}
+                {tt(categoryName(selected.categoryId))} · {selected.location} · ★ {selected.rating.toFixed(1)}
               </Text>
             </View>
             <Pressable
@@ -178,7 +179,7 @@ export function BusinessMap({ businesses, fill, height = 280, single, fallback }
               accessibilityRole="button"
               className="h-9 px-3.5 rounded-lg bg-brand-600 hover:bg-brand-700 justify-center ml-2"
             >
-              <Text className="text-[13px] font-semibold text-white">Randevu al</Text>
+              <Text className="text-[13px] font-semibold text-white">{tt("Randevu al")}</Text>
             </Pressable>
           </Pressable>
         </View>

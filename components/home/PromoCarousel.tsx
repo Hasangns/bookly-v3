@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, Text, View, type LayoutChangeEvent } from 'react-native';
+import { tt } from '@/utils/i18n';
 
 type Promo = {
   id: string;
@@ -15,9 +16,9 @@ type Promo = {
 };
 
 const PROMOS: Promo[] = [
-  { id: 'welcome', kicker: 'HOSGELDIN20', title: 'İlk randevuna %20 indirim', cta: 'Kuponu kullan', icon: 'pricetag', bg: '#C2410C', accent: '#F4CBB2', href: '/loyalty' },
-  { id: 'happy', kicker: 'Fırsat saatleri', title: 'Hafta içi 12:00–15:00 arası %15', cta: 'Saatleri gör', icon: 'flash', bg: '#EA580C', accent: '#FED7AA', href: '/business/1' },
-  { id: 'student', kicker: 'OGRENCI15', title: 'Öğrencilere her hizmette %15', cta: 'Detaylar', icon: 'school', bg: '#059669', accent: '#A7F3D0', href: '/loyalty' },
+  { id: 'welcome', kicker: 'HOSGELDIN20', title: tt("İlk randevuna %20 indirim"), cta: tt("Kuponu kullan"), icon: 'pricetag', bg: '#C2410C', accent: '#F4CBB2', href: '/loyalty' },
+  { id: 'happy', kicker: tt("Fırsat saatleri"), title: tt("Hafta içi 12:00–15:00 arası %15"), cta: tt("Saatleri gör"), icon: 'flash', bg: '#EA580C', accent: '#FED7AA', href: '/business/1' },
+  { id: 'student', kicker: 'OGRENCI15', title: tt("Öğrencilere her hizmette %15"), cta: tt("Detaylar"), icon: 'school', bg: '#059669', accent: '#A7F3D0', href: '/loyalty' },
 ];
 
 const INTERVAL_MS = 4500;
@@ -64,7 +65,7 @@ export function PromoCarousel({ inset = 16, height = 112 }: { inset?: number; he
           if (width) setIndex(Math.round(e.nativeEvent.contentOffset.x / width));
         }}
         className="rounded-3xl"
-        accessibilityLabel="Kampanyalar"
+        accessibilityLabel={tt("Kampanyalar")}
       >
         {PROMOS.map((p) => (
           <Pressable

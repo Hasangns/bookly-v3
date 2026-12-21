@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 import { useBooking } from '@/context/BookingContext';
 import { useTheme } from '@/context/ThemeContext';
 import { DESKTOP_MAX_WIDTH, useResponsive } from '@/hooks/useResponsive';
+import { tt } from '@/utils/i18n';
 
 export default function TabLayout() {
   const { isDark } = useTheme();
@@ -31,7 +32,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Keşfet',
+          title: tt("Keşfet"),
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="compass-outline" size={size || 22} color={color} />
           ),
@@ -41,7 +42,7 @@ export default function TabLayout() {
         name="bookings"
         options={{
           sceneStyle: [{ backgroundColor: isDark ? '#17130F' : '#F7F3EE' }, centered] as any,
-          title: 'Randevularım',
+          title: tt("Randevularım"),
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="calendar-outline" size={size || 22} color={color} />
           ),
@@ -51,7 +52,7 @@ export default function TabLayout() {
         name="notifications"
         options={{
           sceneStyle: [{ backgroundColor: isDark ? '#17130F' : '#F7F3EE' }, centered] as any,
-          title: 'Bildirimler',
+          title: tt("Bildirimler"),
           tabBarBadge: inboxUnread ? (inboxUnread > 9 ? '9+' : inboxUnread) : undefined,
           tabBarBadgeStyle: { backgroundColor: '#C2410C', fontSize: 10 },
           tabBarIcon: ({ color, size }) => (
@@ -63,7 +64,7 @@ export default function TabLayout() {
         name="profile"
         options={{
           sceneStyle: [{ backgroundColor: isDark ? '#17130F' : '#F7F3EE' }, centered] as any,
-          title: 'Profil',
+          title: tt("Profil"),
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="person-outline" size={size || 22} color={color} />
           ),

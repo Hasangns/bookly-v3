@@ -17,6 +17,7 @@ import { useFeedback } from '@/context/FeedbackContext';
 import { useTheme } from '@/context/ThemeContext';
 import { categories, turkeyCities } from '@/data/mock';
 import { useResponsive } from '@/hooks/useResponsive';
+import { locale, tt } from '@/utils/i18n';
 
 const PRESET_AVATARS = [
   'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop&crop=face',
@@ -26,7 +27,7 @@ const PRESET_AVATARS = [
   'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop&crop=face',
   'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=200&h=200&fit=crop&crop=face',
 ];
-const ROLE_LABEL = { customer: 'Müşteri hesabı', business_owner: 'İşletme hesabı', admin: 'Yönetici hesabı' } as const;
+const ROLE_LABEL = { customer: tt("Müşteri hesabı"), business_owner: tt("İşletme hesabı"), admin: tt("Yönetici hesabı") } as const;
 
 type Panel = 'info' | 'password' | 'interests' | 'danger' | null;
 
@@ -73,52 +74,52 @@ export default function ProfileScreen() {
   const initials = (user.name || '?').split(' ').map((w) => w[0]).slice(0, 2).join('').toLocaleUpperCase('tr-TR');
 
   const menu: { icon: keyof typeof Ionicons.glyphMap; label: string; meta?: string; href: string }[] = [
-    ...(currentUserRole === 'admin' ? [{ icon: 'shield-checkmark-outline' as const, label: 'Yönetim', meta: 'Kullanıcılar, işletmeler, mesajlar', href: '/admin' }] : []),
+    ...(currentUserRole === 'admin' ? [{ icon: 'shield-checkmark-outline' as const, label: tt("Yönetim"), meta: tt("Kullanıcılar, işletmeler, mesajlar"), href: '/admin' }] : []),
     ...(currentUserRole === 'business_owner'
       ? [
-          { icon: 'storefront-outline' as const, label: 'İşletme paneli', meta: 'Randevular ve özet', href: '/owner/dashboard' },
-          { icon: 'color-palette-outline' as const, label: 'Vitrinim', meta: 'Fotoğraflar, hizmetler, düzen', href: '/owner/vitrin' },
+          { icon: 'storefront-outline' as const, label: tt("İşletme paneli"), meta: tt("Randevular ve özet"), href: '/owner/dashboard' },
+          { icon: 'color-palette-outline' as const, label: tt("Vitrinim"), meta: tt("Fotoğraflar, hizmetler, düzen"), href: '/owner/vitrin' },
         ]
       : []),
-    { icon: 'calendar-outline', label: 'Randevularım', meta: stats.upcoming ? `${stats.upcoming} yaklaşan` : undefined, href: '/(tabs)/bookings' },
-    { icon: 'notifications-outline', label: 'Bildirimler', meta: inboxUnread ? `${inboxUnread} yeni` : undefined, href: '/(tabs)/notifications' },
-    { icon: 'chatbubble-outline', label: 'Mesajlar', href: '/chat' },
-    { icon: 'heart-outline', label: 'Favorilerim', meta: favorites.length ? `${favorites.length} işletme` : undefined, href: '/favorites' },
-    { icon: 'chatbubble-ellipses-outline', label: 'Asistan', meta: 'Ne istediğini yaz, işletme bulalım', href: '/ai-assistant' },
+    { icon: 'calendar-outline', label: tt("Randevularım"), meta: stats.upcoming ? tt("{0} yaklaşan", stats.upcoming) : undefined, href: '/(tabs)/bookings' },
+    { icon: 'notifications-outline', label: tt("Bildirimler"), meta: inboxUnread ? tt("{0} yeni", inboxUnread) : undefined, href: '/(tabs)/notifications' },
+    { icon: 'chatbubble-outline', label: tt("Mesajlar"), href: '/chat' },
+    { icon: 'heart-outline', label: tt("Favorilerim"), meta: favorites.length ? tt("{0} işletme", favorites.length) : undefined, href: '/favorites' },
+    { icon: 'chatbubble-ellipses-outline', label: tt("Asistan"), meta: tt("Ne istediğini yaz, işletme bulalım"), href: '/ai-assistant' },
   ];
 
   const saveInfo = async () => {
-    if (form.name.trim().length < 2) return showToast('Adını yaz', 'Ad soyad en az 2 harf olmalı.', 'error');
+    if (form.name.trim().length < 2) return showToast(tt("Adını yaz"), tt("Ad soyad en az 2 harf olmalı."), 'error');
     setBusy(true);
     const r = await saveProfile({ ...form, name: form.name.trim(), phoneNumber: form.phoneNumber.trim(), birthDate: form.birthDate.trim() });
     setBusy(false);
-    showToast(r.ok ? 'Bilgilerin kaydedildi' : 'Kaydedilemedi', r.ok ? undefined : r.message, r.ok ? 'success' : 'error');
+    showToast(r.ok ? tt("Bilgilerin kaydedildi") : tt("Kaydedilemedi"), r.ok ? undefined : r.message, r.ok ? 'success' : 'error');
   };
 
   const savePassword = async () => {
-    if (pw.next.length < 6) return showToast('Şifre kısa', 'Yeni şifre en az 6 karakter olmalı.', 'error');
-    if (pw.next !== pw.repeat) return showToast('Şifreler aynı değil', 'Yeni şifreyi iki kez aynı yaz.', 'error');
+    if (pw.next.length < 6) return showToast(tt("Şifre kısa"), tt("Yeni şifre en az 6 karakter olmalı."), 'error');
+    if (pw.next !== pw.repeat) return showToast(tt("Şifreler aynı değil"), tt("Yeni şifreyi iki kez aynı yaz."), 'error');
     setBusy(true);
     const r = await changePassword(pw.current, pw.next);
     setBusy(false);
     if (r.ok) setPw({ current: '', next: '', repeat: '' });
-    showToast(r.ok ? 'Şifren değiştirildi' : 'Değiştirilemedi', r.ok ? undefined : r.message, r.ok ? 'success' : 'error');
+    showToast(r.ok ? tt("Şifren değiştirildi") : tt("Değiştirilemedi"), r.ok ? undefined : r.message, r.ok ? 'success' : 'error');
   };
 
   const saveInterests = async () => {
-    if (!interests.length) return showToast('En az bir alan seç', undefined, 'error');
+    if (!interests.length) return showToast(tt("En az bir alan seç"), undefined, 'error');
     setBusy(true);
     setUserInterests(interests);
     const r = await saveProfile({ interests });
     setBusy(false);
-    showToast(r.ok ? 'İlgi alanların kaydedildi' : 'Kaydedilemedi', r.ok ? 'Keşfet sayfası buna göre sıralanır.' : r.message, r.ok ? 'success' : 'error');
+    showToast(r.ok ? tt("İlgi alanların kaydedildi") : tt("Kaydedilemedi"), r.ok ? tt("Keşfet sayfası buna göre sıralanır.") : r.message, r.ok ? 'success' : 'error');
   };
 
   const saveAvatar = async (url: string) => {
-    if (url && !/^https:\/\//.test(url)) return showToast('Geçersiz adres', 'Görsel adresi https:// ile başlamalı.', 'error');
+    if (url && !/^https:\/\//.test(url)) return showToast(tt("Geçersiz adres"), tt("Görsel adresi https:// ile başlamalı."), 'error');
     const r = await saveProfile({ avatarUrl: url });
     if (r.ok) setEditingPhoto(false);
-    showToast(r.ok ? 'Fotoğraf güncellendi' : 'Kaydedilemedi', r.ok ? undefined : r.message, r.ok ? 'success' : 'error');
+    showToast(r.ok ? tt("Fotoğraf güncellendi") : tt("Kaydedilemedi"), r.ok ? undefined : r.message, r.ok ? 'success' : 'error');
   };
 
   const Accordion = ({ id, icon, title, hint, children }: { id: Exclude<Panel, null>; icon: keyof typeof Ionicons.glyphMap; title: string; hint: string; children: React.ReactNode }) => {
@@ -140,16 +141,16 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView className={`flex-1 ${isDark ? 'bg-ink-950' : 'bg-ink-50'}`} edges={isDesktop ? [] : ['top']}>
-      <Seo title="Hesabım" noindex />
+      <Seo title={tt("Hesabım")} noindex />
       {isDesktop ? null : (
         <View className={`px-4 py-3 border-b flex-row items-center justify-between ${isDark ? 'bg-ink-950 border-ink-800' : 'bg-white border-ink-200'}`}>
           <View className="flex-row items-center" style={{ gap: 10 }}>
             <BrandMark size={32} />
             <Text accessibilityRole="header" className={`text-[17px] font-semibold ${strong}`}>
-              Hesabım
+              {tt("Hesabım")}
             </Text>
           </View>
-          <Pressable onPress={toggleTheme} accessibilityRole="button" accessibilityLabel={isDark ? 'Açık temaya geç' : 'Koyu temaya geç'} className="h-10 w-10 items-center justify-center rounded-full">
+          <Pressable onPress={toggleTheme} accessibilityRole="button" accessibilityLabel={isDark ? tt("Açık temaya geç") : tt("Koyu temaya geç")} className="h-10 w-10 items-center justify-center rounded-full">
             <ThemeIcon isDark={isDark} size={20} />
           </Pressable>
         </View>
@@ -166,7 +167,7 @@ export default function ProfileScreen() {
               <Pressable
                 onPress={() => setEditingPhoto((v) => !v)}
                 accessibilityRole="button"
-                accessibilityLabel="Profil fotoğrafını değiştir"
+                accessibilityLabel={tt("Profil fotoğrafını değiştir")}
                 className={`absolute -bottom-1 -right-1 w-8 h-8 rounded-full items-center justify-center border-2 ${isDark ? 'bg-white border-ink-950' : 'bg-ink-950 border-white'}`}
               >
                 <Ionicons name="camera-outline" size={14} color={isDark ? '#17130F' : '#FFFFFF'} />
@@ -183,11 +184,11 @@ export default function ProfileScreen() {
             </View>
             {isDesktop ? (
               <Button
-                label="Çıkış yap"
+                label={tt("Çıkış yap")}
                 variant="outline"
                 onPress={() => {
                   logout();
-                  showToast('Çıkış yapıldı', 'Görüşmek üzere.', 'info');
+                  showToast(tt("Çıkış yapıldı"), tt("Görüşmek üzere."), 'info');
                 }}
               />
             ) : null}
@@ -195,7 +196,7 @@ export default function ProfileScreen() {
 
           {editingPhoto ? (
             <View className={`mb-6 p-4 rounded-xl border ${card}`}>
-              <Text className={`text-sm font-semibold mb-3 ${strong}`}>Profil fotoğrafı</Text>
+              <Text className={`text-sm font-semibold mb-3 ${strong}`}>{tt("Profil fotoğrafı")}</Text>
               <View className="flex-row flex-wrap mb-3" style={{ gap: 8 }}>
                 {PRESET_AVATARS.map((av) => (
                   <Pressable
@@ -209,21 +210,21 @@ export default function ProfileScreen() {
                   </Pressable>
                 ))}
               </View>
-              <TextInput value={avatarUrl} onChangeText={setAvatarUrl} placeholder="ya da bir görsel adresi yapıştır (https://…)" placeholderTextColor="#8C8276" className={`${field} mb-3`} accessibilityLabel="Görsel adresi" />
+              <TextInput value={avatarUrl} onChangeText={setAvatarUrl} placeholder={tt("ya da bir görsel adresi yapıştır (https://…)")} placeholderTextColor="#8C8276" className={`${field} mb-3`} accessibilityLabel={tt("Görsel adresi")} />
               <View className="flex-row" style={{ gap: 8 }}>
-                <Button label="Kaydet" size="sm" onPress={() => saveAvatar(avatarUrl.trim())} />
-                {user.avatarUrl ? <Button label="Fotoğrafı kaldır" size="sm" variant="outline" onPress={() => saveAvatar('')} /> : null}
-                <Button label="Vazgeç" size="sm" variant="ghost" onPress={() => setEditingPhoto(false)} />
+                <Button label={tt("Kaydet")} size="sm" onPress={() => saveAvatar(avatarUrl.trim())} />
+                {user.avatarUrl ? <Button label={tt("Fotoğrafı kaldır")} size="sm" variant="outline" onPress={() => saveAvatar('')} /> : null}
+                <Button label={tt("Vazgeç")} size="sm" variant="ghost" onPress={() => setEditingPhoto(false)} />
               </View>
             </View>
           ) : null}
 
           <View className={`flex-row flex-wrap rounded-xl border mb-6 ${card}`}>
             {[
-              { label: 'Gerçekleşen randevu', value: String(stats.done) },
-              { label: 'Toplam harcama', value: `${stats.spent.toLocaleString('tr-TR')} ₺` },
-              { label: 'Değerlendirme', value: String(stats.reviews) },
-              { label: 'Favori', value: String(favorites.length) },
+              { label: tt("Gerçekleşen randevu"), value: String(stats.done) },
+              { label: tt("Toplam harcama"), value: `${stats.spent.toLocaleString(locale)} ₺` },
+              { label: tt("Değerlendirme"), value: String(stats.reviews) },
+              { label: tt("Favori"), value: String(favorites.length) },
             ].map((s, i) => (
               <View key={s.label} className={`p-4 ${i ? `border-l ${line}` : ''}`} style={{ width: isDesktop ? '25%' : '50%' }}>
                 <Text className={`text-[13px] ${muted}`}>{s.label}</Text>
@@ -248,70 +249,70 @@ export default function ProfileScreen() {
           </View>
 
           <Text accessibilityRole="header" aria-level={2} className={`text-[18px] font-semibold mb-3 ${strong}`}>
-            Hesap ayarları
+            {tt("Hesap ayarları")}
           </Text>
           <View className={`rounded-xl border mb-6 overflow-hidden ${card}`} style={{ borderTopWidth: 0 }}>
-            {Accordion({ id: "info", icon: "person-outline", title: "Kişisel bilgiler", hint: "Ad, telefon, doğum tarihi, şehir", children: (
+            {Accordion({ id: "info", icon: "person-outline", title: tt("Kişisel bilgiler"), hint: tt("Ad, telefon, doğum tarihi, şehir"), children: (
 <>
               <View style={{ gap: 14 }}>
                 <View>
-                  <Text className={label}>Ad soyad</Text>
-                  <TextInput value={form.name} onChangeText={(v) => setForm((f) => ({ ...f, name: v }))} className={field} accessibilityLabel="Ad soyad" autoComplete="name" />
+                  <Text className={label}>{tt("Ad soyad")}</Text>
+                  <TextInput value={form.name} onChangeText={(v) => setForm((f) => ({ ...f, name: v }))} className={field} accessibilityLabel={tt("Ad soyad")} autoComplete="name" />
                 </View>
                 <View className={isDesktop ? 'flex-row' : ''} style={{ gap: 14 }}>
                   <View className="flex-1">
-                    <Text className={label}>Telefon</Text>
-                    <TextInput value={form.phoneNumber} onChangeText={(v) => setForm((f) => ({ ...f, phoneNumber: v }))} placeholder="05xx xxx xx xx" placeholderTextColor="#8C8276" keyboardType="phone-pad" autoComplete="tel" className={field} accessibilityLabel="Telefon" />
+                    <Text className={label}>{tt("Telefon")}</Text>
+                    <TextInput value={form.phoneNumber} onChangeText={(v) => setForm((f) => ({ ...f, phoneNumber: v }))} placeholder="05xx xxx xx xx" placeholderTextColor="#8C8276" keyboardType="phone-pad" autoComplete="tel" className={field} accessibilityLabel={tt("Telefon")} />
                   </View>
                   <View className="flex-1">
-                    <Text className={label}>Doğum tarihi</Text>
-                    <TextInput value={form.birthDate} onChangeText={(v) => setForm((f) => ({ ...f, birthDate: v }))} placeholder="GG.AA.YYYY" placeholderTextColor="#8C8276" className={field} accessibilityLabel="Doğum tarihi" />
+                    <Text className={label}>{tt("Doğum tarihi")}</Text>
+                    <TextInput value={form.birthDate} onChangeText={(v) => setForm((f) => ({ ...f, birthDate: v }))} placeholder={tt("GG.AA.YYYY")} placeholderTextColor="#8C8276" className={field} accessibilityLabel={tt("Doğum tarihi")} />
                   </View>
                 </View>
                 <View className={isDesktop ? 'flex-row' : ''} style={{ gap: 14 }}>
                   <View className="flex-1">
-                    <Text className={label}>İl</Text>
-                    <SelectField label="İl" value={form.city} options={Object.keys(turkeyCities)} onChange={(c) => setForm((f) => ({ ...f, city: c, district: turkeyCities[c]?.[0] || '' }))} />
+                    <Text className={label}>{tt("İl")}</Text>
+                    <SelectField label={tt("İl")} value={form.city} options={Object.keys(turkeyCities)} onChange={(c) => setForm((f) => ({ ...f, city: c, district: turkeyCities[c]?.[0] || '' }))} />
                   </View>
                   <View className="flex-1">
-                    <Text className={label}>İlçe</Text>
-                    <SelectField label="İlçe" value={form.district} options={turkeyCities[form.city] || []} onChange={(d) => setForm((f) => ({ ...f, district: d }))} />
+                    <Text className={label}>{tt("İlçe")}</Text>
+                    <SelectField label={tt("İlçe")} value={form.district} options={turkeyCities[form.city] || []} onChange={(d) => setForm((f) => ({ ...f, district: d }))} />
                   </View>
                 </View>
-                <Text className={`text-[13px] ${muted}`}>E-posta adresin ({user.email}) giriş için kullanılır ve buradan değiştirilemez. Değiştirmek için iletişim sayfasından bize yaz.</Text>
+                <Text className={`text-[13px] ${muted}`}>{tt("E-posta adresin (")}{user.email}{tt(") giriş için kullanılır ve buradan değiştirilemez. Değiştirmek için iletişim sayfasından bize yaz.")}</Text>
                 <View className="flex-row">
-                  <Button label="Kaydet" loading={busy} onPress={saveInfo} />
+                  <Button label={tt("Kaydet")} loading={busy} onPress={saveInfo} />
                 </View>
               </View>
             </>
 ) })}
 
-            {Accordion({ id: "password", icon: "key-outline", title: "Şifre", hint: "Şifreni değiştir", children: (
+            {Accordion({ id: "password", icon: "key-outline", title: tt("Şifre"), hint: tt("Şifreni değiştir"), children: (
 <>
               <View style={{ gap: 14 }}>
                 <View>
-                  <Text className={label}>Mevcut şifre</Text>
-                  <TextInput value={pw.current} onChangeText={(v) => setPw((p) => ({ ...p, current: v }))} secureTextEntry autoComplete="current-password" className={field} accessibilityLabel="Mevcut şifre" />
-                  <Text className={`text-[12px] mt-1 ${muted}`}>Google ile kaydolduysan ve hiç şifre belirlemediysen boş bırak.</Text>
+                  <Text className={label}>{tt("Mevcut şifre")}</Text>
+                  <TextInput value={pw.current} onChangeText={(v) => setPw((p) => ({ ...p, current: v }))} secureTextEntry autoComplete="current-password" className={field} accessibilityLabel={tt("Mevcut şifre")} />
+                  <Text className={`text-[12px] mt-1 ${muted}`}>{tt("Google ile kaydolduysan ve hiç şifre belirlemediysen boş bırak.")}</Text>
                 </View>
                 <View className={isDesktop ? 'flex-row' : ''} style={{ gap: 14 }}>
                   <View className="flex-1">
-                    <Text className={label}>Yeni şifre</Text>
-                    <TextInput value={pw.next} onChangeText={(v) => setPw((p) => ({ ...p, next: v }))} secureTextEntry autoComplete="new-password" className={field} accessibilityLabel="Yeni şifre" />
+                    <Text className={label}>{tt("Yeni şifre")}</Text>
+                    <TextInput value={pw.next} onChangeText={(v) => setPw((p) => ({ ...p, next: v }))} secureTextEntry autoComplete="new-password" className={field} accessibilityLabel={tt("Yeni şifre")} />
                   </View>
                   <View className="flex-1">
-                    <Text className={label}>Yeni şifre (tekrar)</Text>
-                    <TextInput value={pw.repeat} onChangeText={(v) => setPw((p) => ({ ...p, repeat: v }))} secureTextEntry autoComplete="new-password" className={field} accessibilityLabel="Yeni şifre tekrar" />
+                    <Text className={label}>{tt("Yeni şifre (tekrar)")}</Text>
+                    <TextInput value={pw.repeat} onChangeText={(v) => setPw((p) => ({ ...p, repeat: v }))} secureTextEntry autoComplete="new-password" className={field} accessibilityLabel={tt("Yeni şifre tekrar")} />
                   </View>
                 </View>
                 <View className="flex-row">
-                  <Button label="Şifreyi değiştir" loading={busy} disabled={!pw.next || !pw.repeat} onPress={savePassword} />
+                  <Button label={tt("Şifreyi değiştir")} loading={busy} disabled={!pw.next || !pw.repeat} onPress={savePassword} />
                 </View>
               </View>
             </>
 ) })}
 
-            {Accordion({ id: "interests", icon: "options-outline", title: "İlgi alanları", hint: "Keşfet sayfasında önce bunlar gösterilir", children: (
+            {Accordion({ id: "interests", icon: "options-outline", title: tt("İlgi alanları"), hint: tt("Keşfet sayfasında önce bunlar gösterilir"), children: (
 <>
               <View className="flex-row flex-wrap" style={{ gap: 8 }}>
                 {categories
@@ -328,31 +329,31 @@ export default function ProfileScreen() {
                         style={{ gap: 6 }}
                       >
                         <Ionicons name={c.icon as any} size={14} color={on ? (isDark ? '#17130F' : '#FFFFFF') : iconColor} />
-                        <Text className={`text-[13px] font-semibold ${on ? (isDark ? 'text-ink-950' : 'text-white') : body}`}>{c.label}</Text>
+                        <Text className={`text-[13px] font-semibold ${on ? (isDark ? 'text-ink-950' : 'text-white') : body}`}>{tt(c.label)}</Text>
                       </Pressable>
                     );
                   })}
               </View>
               <View className="flex-row mt-4">
-                <Button label="Kaydet" loading={busy} onPress={saveInterests} />
+                <Button label={tt("Kaydet")} loading={busy} onPress={saveInterests} />
               </View>
             </>
 ) })}
 
             {currentUserRole !== 'admin' ? (
-              Accordion({ id: "danger", icon: "trash-outline", title: "Hesabı sil", hint: "Hesabın ve kişisel verilerin kalıcı olarak silinir", children: (
+              Accordion({ id: "danger", icon: "trash-outline", title: tt("Hesabı sil"), hint: tt("Hesabın ve kişisel verilerin kalıcı olarak silinir"), children: (
 <>
                 <Text className={`text-[14px] leading-5 mb-4 ${body}`}>
-                  Hesabın, mesajların ve kişisel bilgilerin silinir; gelecekteki randevuların iptal edilir. Geçmiş randevular işletmenin kayıtları için isimsiz olarak saklanır. Bu işlem geri alınamaz.
+                  {tt("Hesabın, mesajların ve kişisel bilgilerin silinir; gelecekteki randevuların iptal edilir. Geçmiş randevular işletmenin kayıtları için isimsiz olarak saklanır. Bu işlem geri alınamaz.")}
                 </Text>
                 <HoldToConfirm
-                  label="Hesabımı kalıcı olarak sil"
-                  holdingLabel="Siliniyor… bırakırsan vazgeçilir"
+                  label={tt("Hesabımı kalıcı olarak sil")}
+                  holdingLabel={tt("Siliniyor… bırakırsan vazgeçilir")}
                   icon="trash-outline"
                   durationMs={1800}
                   onConfirm={async () => {
                     const r = await deleteAccount();
-                    showToast(r.ok ? 'Hesabın silindi' : 'Silinemedi', r.message, r.ok ? 'success' : 'error');
+                    showToast(r.ok ? tt("Hesabın silindi") : tt("Silinemedi"), r.message, r.ok ? 'success' : 'error');
                   }}
                 />
               </>
@@ -362,12 +363,12 @@ export default function ProfileScreen() {
 
           {isDesktop ? null : (
             <Button
-              label="Çıkış yap"
+              label={tt("Çıkış yap")}
               variant="outline"
               full
               onPress={() => {
                 logout();
-                showToast('Çıkış yapıldı', 'Görüşmek üzere.', 'info');
+                showToast(tt("Çıkış yapıldı"), tt("Görüşmek üzere."), 'info');
               }}
             />
           )}

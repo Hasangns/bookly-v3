@@ -75,3 +75,11 @@ cd bookly-backend && npm test               # 23 sunucu testi
 ## Hazır hesaplar
 
 `README.md` > "Hazır hesaplar" bölümünde. Sunucu ilk açıldığında `migrateDb` bunları bir kez oluşturur; `BOOKLY_SEED_ACCOUNTS=0` ile kapatılır. `ADMIN_EMAILS` (varsayılan `hsngnsbbh@gmail.com`) ile kayıt olan hesap otomatik yönetici olur.
+
+## Dil desteği (Türkçe / İngilizce)
+
+- Arayüz metinleri Türkçe yazılır ve `tt('...')` ile sarılır (`utils/i18n.ts`). İngilizceleri `utils/i18n-en.ts` dosyasındadır; anahtar Türkçe metnin kendisidir.
+- Yer tutucu: `tt('{0} randevu', sayi)`. Yeni bir metin eklerken İngilizcesini de `i18n-en.ts`'e ekle; eklemezsen İngilizce modda Türkçe görünür.
+- Sunucudan gelen hata mesajları `tServer()` ile çevrilir (`utils/api.ts` bunu kendisi yapar).
+- İşletmelerin kendi yazdığı içerik (hizmet adları, açıklamalar, yorumlar) çevrilmez.
+- Dil üst menüdeki TR/EN düğmesiyle seçilir, tarayıcıda saklanır; değişince sayfa yenilenir.

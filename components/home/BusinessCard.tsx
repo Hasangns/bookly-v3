@@ -9,6 +9,7 @@ import { categoryName } from '@/constants/seo';
 import { useTheme } from '@/context/ThemeContext';
 import type { Business } from '@/types';
 import { firstOpenSlot, minPrice } from '@/utils/slots';
+import { locale, tt } from '@/utils/i18n';
 
 type BusinessCardProps = {
   business: Business;
@@ -38,11 +39,11 @@ export function BusinessCard({ business, onPress }: BusinessCardProps) {
         onPressIn={() => animate(1)}
         onPressOut={() => animate(0)}
         accessibilityRole="link"
-        accessibilityLabel={`${business.name}, ${categoryName(business.categoryId)}, ${business.location}, ${business.rating.toFixed(1)} puan`}
+        accessibilityLabel={tt("{0}, {1}, {2}, {3} puan", business.name, tt(categoryName(business.categoryId)), business.location, business.rating.toFixed(1))}
         className={`lift h-full overflow-hidden rounded-xl border ${isDark ? 'bg-ink-900 border-ink-800' : 'bg-white border-ink-200'}`}
       >
         <CoverImage
-          alt={`${business.name} fotoğrafı`}
+          alt={tt("{0} fotoğrafı", business.name)}
           uri={business.imageUrl}
           categoryId={business.categoryId}
           className="w-full"
@@ -56,18 +57,18 @@ export function BusinessCard({ business, onPress }: BusinessCardProps) {
               {business.name}
             </Text>
             {business.verified ? (
-              <Ionicons name="checkmark-circle" size={16} color="#C2410C" accessibilityLabel="Doğrulanmış işletme" style={{ marginLeft: 6 }} />
+              <Ionicons name="checkmark-circle" size={16} color="#C2410C" accessibilityLabel={tt("Doğrulanmış işletme")} style={{ marginLeft: 6 }} />
             ) : null}
           </View>
           <Text className={`text-[13px] mt-1 ${isDark ? 'text-ink-400' : 'text-ink-500'}`} numberOfLines={1}>
-            {categoryName(business.categoryId)} · {business.location}
+            {tt(categoryName(business.categoryId))} · {business.location}
           </Text>
 
           <View className="flex-row items-center mt-2.5" style={{ gap: 10 }}>
             <View className="flex-row items-center">
               <Ionicons name="star" size={13} color="#F59E0B" />
               <Text className={`text-[13px] font-semibold ml-1 tabular-nums ${isDark ? 'text-ink-100' : 'text-ink-900'}`}>
-                {business.reviewCount ? business.rating.toFixed(1) : 'Yeni'}
+                {business.reviewCount ? business.rating.toFixed(1) : tt("Yeni")}
               </Text>
               {business.reviewCount ? (
                 <Text className={`text-[13px] ml-1 ${isDark ? 'text-ink-400' : 'text-ink-500'}`}>({business.reviewCount})</Text>
@@ -86,8 +87,8 @@ export function BusinessCard({ business, onPress }: BusinessCardProps) {
             <Text className={`text-[13px] ${isDark ? 'text-ink-300' : 'text-ink-600'}`}>
               {price ? (
                 <>
-                  <Text className={`font-semibold ${isDark ? 'text-white' : 'text-ink-950'}`}>{price.toLocaleString('tr-TR')} TL</Text>
-                  {"'den başlayan"}
+                  <Text className={`font-semibold ${isDark ? 'text-white' : 'text-ink-950'}`}>{price.toLocaleString(locale)} TL</Text>
+                  {tt("'den başlayan")}
                 </>
               ) : (
                 business.priceRange
@@ -99,11 +100,11 @@ export function BusinessCard({ business, onPress }: BusinessCardProps) {
                 router.push(`/booking/${business.id}` as any);
               }}
               accessibilityRole="button"
-              accessibilityLabel={`${business.name} için randevu al`}
+              accessibilityLabel={tt("{0} için randevu al", business.name)}
               className="flex-row items-center"
               hitSlop={8}
             >
-              <Text className={`text-[13px] font-semibold ${isDark ? 'text-brand-400' : 'text-brand-600'}`}>Randevu al</Text>
+              <Text className={`text-[13px] font-semibold ${isDark ? 'text-brand-400' : 'text-brand-600'}`}>{tt("Randevu al")}</Text>
               <Ionicons name="arrow-forward" size={14} color={isDark ? '#F08A50' : '#C2410C'} style={{ marginLeft: 4 }} />
             </Pressable>
           </View>

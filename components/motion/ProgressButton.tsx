@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { ActivityIndicator, Animated, Pressable, Text, View } from 'react-native';
 
 import { NATIVE_DRIVER, useReducedMotion } from './useReducedMotion';
+import { tt } from '@/utils/i18n';
 
 export type ProgressState = 'idle' | 'loading' | 'success';
 
@@ -19,7 +20,7 @@ type Props = {
  * Düğmeden ilerlemeye: tıklanınca düğme daralıp dönen bir halkaya, iş bitince
  * yeşil bir ✓'ye dönüşür ve kısa bir onay nabzı atar.
  */
-export function ProgressButton({ label, state, onPress, disabled, successLabel = 'Onaylandı', className = '' }: Props) {
+export function ProgressButton({ label, state, onPress, disabled, successLabel = tt("Onaylandı"), className = '' }: Props) {
   const reduced = useReducedMotion();
   const pulse = useRef(new Animated.Value(1)).current;
 
@@ -48,7 +49,7 @@ export function ProgressButton({ label, state, onPress, disabled, successLabel =
         {state === 'loading' ? (
           <View className="flex-row items-center gap-2">
             <ActivityIndicator color="#FFFFFF" />
-            <Text className="text-white font-bold">İşleniyor…</Text>
+            <Text className="text-white font-bold">{tt("İşleniyor…")}</Text>
           </View>
         ) : state === 'success' ? (
           <View className="flex-row items-center gap-2">

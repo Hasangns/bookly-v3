@@ -9,6 +9,7 @@ import { SelectField } from '@/components/ui/SelectField';
 import { useTheme } from '@/context/ThemeContext';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { categories, turkeyCities } from '@/data/mock';
+import { tt } from '@/utils/i18n';
 
 export default function InterestsOnboardingScreen() {
   const router = useRouter();
@@ -41,7 +42,7 @@ export default function InterestsOnboardingScreen() {
     if (id === 'all') return;
     if (selectedInterests.includes(id)) {
       if (selectedInterests.length <= 1) {
-        showToast('Uyarı', 'En az bir ilgi kategorisi seçili olmalıdır.', 'warning');
+        showToast(tt("Uyarı"), tt("En az bir ilgi kategorisi seçili olmalıdır."), 'warning');
         return;
       }
       setSelectedInterests(selectedInterests.filter((item) => item !== id));
@@ -58,17 +59,17 @@ export default function InterestsOnboardingScreen() {
     setUserInterests(selectedInterests);
 
     showDialog({
-      title: 'Tercihler Kaydedildi!',
-      message: `${selectedCity} (${district}) bölgesine ve seçtiğiniz ${selectedInterests.length} kategoriye göre keşif akışınız güncellendi.`,
+      title: tt("Tercihler Kaydedildi!"),
+      message: tt("{0} ({1}) bölgesine ve seçtiğiniz {2} kategoriye göre keşif akışınız güncellendi.", selectedCity, district, selectedInterests.length),
       variant: 'success',
-      buttons: [{ text: 'Bookly’yi Keşfet', onPress: () => router.replace('/(tabs)') }],
+      buttons: [{ text: tt("Bookly’yi Keşfet"), onPress: () => router.replace('/(tabs)') }],
     });
   };
 
   return (
     <SafeAreaView className={`flex-1 ${isDark ? 'bg-ink-950' : 'bg-ink-50'}`} edges={['top', 'bottom']}>
       <View className="w-full self-center max-w-4xl flex-1 relative">
-        <PageHeader title="İlgi Alanı Tercihleri" />
+        <PageHeader title={tt("İlgi Alanı Tercihleri")} />
 
         <ScrollView className="p-4" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
           <View className="items-center my-4">
@@ -76,10 +77,10 @@ export default function InterestsOnboardingScreen() {
               <Ionicons name="sparkles" size={30} color="#FFFFFF" />
             </View>
             <Text className={`text-2xl font-bold text-center ${isDark ? 'text-white' : 'text-ink-900'}`}>
-              Hesabınızı Kişiselleştirin
+              {tt("Hesabınızı Kişiselleştirin")}
             </Text>
             <Text className={`text-xs text-center mt-1.5 px-4 leading-4 ${isDark ? 'text-ink-400' : 'text-ink-500'}`}>
-              Türkiye genelinde restoran, kafe, oto sanayi, yıkama, klinik, spor ve kuaför randevularınızı konumunuza göre önceliklendirin.
+              {tt("Türkiye genelinde restoran, kafe, oto sanayi, yıkama, klinik, spor ve kuaför randevularınızı konumunuza göre önceliklendirin.")}
             </Text>
           </View>
 
@@ -94,22 +95,22 @@ export default function InterestsOnboardingScreen() {
               </View>
               <View className="flex-1">
                 <Text className={`text-sm font-bold ${isDark ? 'text-white' : 'text-ink-900'}`}>
-                  1. Bulunduğunuz Şehir & İlçe (Tüm Türkiye)
+                  {tt("1. Bulunduğunuz Şehir & İlçe (Tüm Türkiye)")}
                 </Text>
                 <Text className={`text-[11px] ${isDark ? 'text-ink-400' : 'text-ink-500'}`}>
-                  Harita ve yakındaki işletmeler için kullanılır
+                  {tt("Harita ve yakındaki işletmeler için kullanılır")}
                 </Text>
               </View>
             </View>
 
             <View className="flex-row mb-2" style={{ gap: 10 }}>
               <View className="flex-1">
-                <Text className={`text-xs font-bold mb-2 ${isDark ? 'text-ink-300' : 'text-ink-700'}`}>İl</Text>
-                <SelectField label="İl" value={selectedCity} options={cityList} onChange={handleCityChange} />
+                <Text className={`text-xs font-bold mb-2 ${isDark ? 'text-ink-300' : 'text-ink-700'}`}>{tt("İl")}</Text>
+                <SelectField label={tt("İl")} value={selectedCity} options={cityList} onChange={handleCityChange} />
               </View>
               <View className="flex-1">
-                <Text className={`text-xs font-bold mb-2 ${isDark ? 'text-ink-300' : 'text-ink-700'}`}>İlçe</Text>
-                <SelectField label="İlçe" value={district} options={availableDistricts} onChange={setDistrict} />
+                <Text className={`text-xs font-bold mb-2 ${isDark ? 'text-ink-300' : 'text-ink-700'}`}>{tt("İlçe")}</Text>
+                <SelectField label={tt("İlçe")} value={district} options={availableDistricts} onChange={setDistrict} />
               </View>
             </View>
           </View>
@@ -125,10 +126,10 @@ export default function InterestsOnboardingScreen() {
               </View>
               <View className="flex-1">
                 <Text className={`text-sm font-bold ${isDark ? 'text-white' : 'text-ink-900'}`}>
-                  2. İlgi Duyduğunuz Hizmet Kategorileri
+                  {tt("2. İlgi Duyduğunuz Hizmet Kategorileri")}
                 </Text>
                 <Text className={`text-[11px] ${isDark ? 'text-ink-400' : 'text-ink-500'}`}>
-                  Size özel öneri kartları bu seçimlere göre oluşur
+                  {tt("Size özel öneri kartları bu seçimlere göre oluşur")}
                 </Text>
               </View>
             </View>
@@ -180,7 +181,7 @@ export default function InterestsOnboardingScreen() {
                               : 'text-ink-700'
                           }`}
                         >
-                          {cat.label}
+                          {tt(cat.label)}
                         </Text>
                       </View>
 
@@ -206,10 +207,10 @@ export default function InterestsOnboardingScreen() {
               </View>
               <View className="flex-1">
                 <Text className={`text-sm font-bold ${isDark ? 'text-white' : 'text-ink-900'}`}>
-                  3. Bildirim & Fırsat Tercihleri
+                  {tt("3. Bildirim & Fırsat Tercihleri")}
                 </Text>
                 <Text className={`text-[11px] ${isDark ? 'text-ink-400' : 'text-ink-500'}`}>
-                  İndirim kuponları ve randevu saatleri
+                  {tt("İndirim kuponları ve randevu saatleri")}
                 </Text>
               </View>
             </View>
@@ -223,7 +224,7 @@ export default function InterestsOnboardingScreen() {
               <View className="flex-row items-center flex-1 mr-2">
                 <Ionicons name="chatbox-ellipses-outline" size={18} color={isDark ? '#F08A50' : '#C2410C'} />
                 <Text className={`text-xs font-bold ml-2 flex-1 ${isDark ? 'text-ink-200' : 'text-ink-700'}`}>
-                  Randevu Öncesi SMS & WhatsApp Hatırlatıcı
+                  {tt("Randevu Öncesi SMS & WhatsApp Hatırlatıcı")}
                 </Text>
               </View>
               <Ionicons
@@ -242,7 +243,7 @@ export default function InterestsOnboardingScreen() {
               <View className="flex-row items-center flex-1 mr-2">
                 <Ionicons name="gift-outline" size={18} color={isDark ? '#FBBF24' : '#D97706'} />
                 <Text className={`text-xs font-bold ml-2 flex-1 ${isDark ? 'text-ink-200' : 'text-ink-700'}`}>
-                  Happy Hour & Doğum Günü İndirim Kuponları
+                  {tt("Happy Hour & Doğum Günü İndirim Kuponları")}
                 </Text>
               </View>
               <Ionicons
@@ -264,7 +265,7 @@ export default function InterestsOnboardingScreen() {
             className="w-full bg-brand-600 py-3.5 rounded-2xl items-center justify-center shadow-md flex-row"
           >
             <Ionicons name="checkmark-circle-outline" size={20} color="#FFFFFF" />
-            <Text className="text-white font-bold text-sm ml-2">Tercihlerimi Kaydet & Bookly'yi Başlat</Text>
+            <Text className="text-white font-bold text-sm ml-2">{tt("Tercihlerimi Kaydet & Bookly'yi Başlat")}</Text>
           </TouchableOpacity>
         </View>
       </View>

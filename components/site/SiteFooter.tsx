@@ -7,6 +7,7 @@ import { SITE } from '@/constants/site';
 import { useConsent } from '@/context/ConsentContext';
 import { useTheme } from '@/context/ThemeContext';
 import { DESKTOP_MAX_WIDTH, useResponsive } from '@/hooks/useResponsive';
+import { popularLabel, tt } from '@/utils/i18n';
 
 // Tüm hizmet sayfalarına bağlantı (ana sayfadaki kategori karoları kaldırıldı, iç bağlantılar burada)
 const ALL_CATEGORIES = Object.keys(CATEGORY_SEO);
@@ -51,39 +52,39 @@ export function SiteFooter() {
           <View style={{ maxWidth: 300 }} className={isDesktop ? 'flex-[1.3]' : ''}>
             <Logo size={28} inverted={t.isDark} />
             <Text className={`text-sm mt-4 leading-6 ${t.soft}`}>
-              Kuaförden kliniğe, yakınındaki işletmelerin boş saatlerini gör ve online randevu al.
+              {tt("Kuaförden kliniğe, yakınındaki işletmelerin boş saatlerini gör ve online randevu al.")}
             </Text>
           </View>
 
           <View className={isDesktop ? 'flex-[3] flex-row' : 'flex-row flex-wrap'} style={{ gap: isDesktop ? 32 : 28 }}>
-            <Column title="Hizmetler" wide>
+            <Column title={tt("Hizmetler")} wide>
               <View className="flex-row" style={{ gap: 24 }}>
                 {[ALL_CATEGORIES.slice(0, HALF), ALL_CATEGORIES.slice(HALF)].map((ids, i) => (
                   <View key={i} className="flex-1" style={{ gap: 2 }}>
                     {ids.map((id) => (
-                      <FooterLink key={id} href={categoryPath(id)} label={CATEGORY_SEO[id].name} />
+                      <FooterLink key={id} href={categoryPath(id)} label={tt(CATEGORY_SEO[id].name)} />
                     ))}
                   </View>
                 ))}
               </View>
             </Column>
-            <Column title="Sık arananlar">
+            <Column title={tt("Sık arananlar")}>
               {POPULAR.map((p) => (
-                <FooterLink key={p.path} href={p.path} label={p.label} />
+                <FooterLink key={p.path} href={p.path} label={popularLabel(p.label)} />
               ))}
             </Column>
             <Column title="Bookly">
-              <FooterLink href="/hakkimizda" label="Hakkımızda" />
-              <FooterLink href="/isletmeler-icin" label="İşletmeler için" />
-              <FooterLink href="/yardim" label="Yardım ve SSS" />
-              <FooterLink href="/iletisim" label="İletişim" />
+              <FooterLink href="/hakkimizda" label={tt("Hakkımızda")} />
+              <FooterLink href="/isletmeler-icin" label={tt("İşletmeler için")} />
+              <FooterLink href="/yardim" label={tt("Yardım ve SSS")} />
+              <FooterLink href="/iletisim" label={tt("İletişim")} />
             </Column>
-            <Column title="Yasal">
-              <FooterLink href="/legal/privacy" label="Gizlilik ve KVKK" />
-              <FooterLink href="/legal/terms" label="Kullanım koşulları" />
-              <FooterLink href="/legal/cookies" label="Çerez politikası" />
+            <Column title={tt("Yasal")}>
+              <FooterLink href="/legal/privacy" label={tt("Gizlilik ve KVKK")} />
+              <FooterLink href="/legal/terms" label={tt("Kullanım koşulları")} />
+              <FooterLink href="/legal/cookies" label={tt("Çerez politikası")} />
               <Pressable onPress={openPreferences} accessibilityRole="button" className="py-1">
-                <Text className={`text-sm ${t.link}`}>Çerez tercihleri</Text>
+                <Text className={`text-sm ${t.link}`}>{tt("Çerez tercihleri")}</Text>
               </Pressable>
             </Column>
           </View>
@@ -91,14 +92,14 @@ export function SiteFooter() {
 
         <View className={`border-t mt-12 pt-6 ${t.line}`} style={{ gap: 6 }}>
           <View className={isDesktop ? 'flex-row justify-between items-center' : ''} style={{ gap: 8 }}>
-            <Text className={`text-xs ${t.soft}`}>© {new Date().getFullYear()} {SITE.name}. Tüm hakları saklıdır.</Text>
+            <Text className={`text-xs ${t.soft}`}>© {new Date().getFullYear()} {SITE.name}{tt(". Tüm hakları saklıdır.")}</Text>
             <View className="flex-row" style={{ gap: 16 }}>
               <Pressable onPress={() => Linking.openURL('https://unsplash.com/license')} accessibilityRole="link">
-                <Text className={`text-xs ${t.soft} ${t.isDark ? 'hover:text-white' : 'hover:text-ink-950'}`}>Fotoğraflar: Unsplash</Text>
+                <Text className={`text-xs ${t.soft} ${t.isDark ? 'hover:text-white' : 'hover:text-ink-950'}`}>{tt("Fotoğraflar: Unsplash")}</Text>
               </Pressable>
             </View>
           </View>
-          <Text className={`text-xs leading-5 ${t.faint}`}>{SITE.projectNote}</Text>
+          <Text className={`text-xs leading-5 ${t.faint}`}>{tt(SITE.projectNote)}</Text>
         </View>
       </View>
     </View>

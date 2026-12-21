@@ -1,5 +1,6 @@
 import type { Business } from '@/types';
 import { toISODate } from '@/utils/dates';
+import { locale, tt } from '@/utils/i18n';
 
 /** Gün adları → JS gün numarası (0 = Pazar). Uzun adlar önce denenir: "Cumartesi" "Cuma"dan, "Pazartesi" "Pazar"dan önce. */
 const DAY_TOKENS: [RegExp, number][] = [
@@ -107,7 +108,7 @@ export function firstOpenSlot(b: Business): { date: string; time: string; label:
   for (let i = 0; i < days.length; i++) {
     const d = days[i];
     if (d.slots.length) {
-      const day = i === 0 ? 'Bugün' : i === 1 ? 'Yarın' : new Date(`${d.date}T12:00:00`).toLocaleDateString('tr-TR', { weekday: 'long' });
+      const day = i === 0 ? tt('Bugün') : i === 1 ? tt('Yarın') : new Date(`${d.date}T12:00:00`).toLocaleDateString(locale, { weekday: 'long' });
       return { date: d.date, time: d.slots[0], label: `${day} ${d.slots[0]}`, times: d.slots.slice(0, 3) };
     }
   }
@@ -119,5 +120,5 @@ export function minPrice(b: Business): number | null {
 }
 
 export function formatPrice(value: number): string {
-  return `${value.toLocaleString('tr-TR')} ₺`;
+  return `${value.toLocaleString(locale)} ₺`;
 }

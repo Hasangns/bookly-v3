@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { useTheme } from '@/context/ThemeContext';
+import { tt } from '@/utils/i18n';
 
 /**
  * "Google ile devam et" — Google Identity Services (GIS) düğmesi.
@@ -81,9 +82,9 @@ export function GoogleSignInButton({ onCredential, text = 'continue_with' }: Pro
   if (failed) {
     return (
       <Text className={`text-[13px] text-center ${isDark ? 'text-ink-400' : 'text-ink-500'}`}>
-        Google ile giriş şu an yüklenemedi. E-posta ile devam edebilirsin.
+        {tt("Google ile giriş şu an yüklenemedi. E-posta ile devam edebilirsin.")}
       </Text>
     );
   }
-  return <View ref={host} style={{ minHeight: 44, width: '100%', alignItems: 'center' }} accessibilityLabel="Google ile devam et" />;
+  return <View ref={host} style={{ minHeight: 44, width: '100%', alignItems: 'center' }} accessibilityLabel={tt("Google ile devam et")} />;
 }

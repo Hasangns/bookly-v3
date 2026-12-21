@@ -6,6 +6,7 @@
  * böylece sunum sırasında internet ya da sunucu sorunu olsa bile uygulama çalışmaya devam eder.
  */
 import { loadStoredJSON, removeStoredKey, saveStoredJSON } from '@/utils/storage';
+import { tServer, tt } from '@/utils/i18n';
 
 // Web'de varsayılan olarak sayfanın açıldığı makinenin 5000 portu kullanılır; böylece telefondan
 // http://192.168.x.x:8081 ile açıldığında da backend'e aynı IP üzerinden ulaşılır.
@@ -58,14 +59,14 @@ export async function api<T = any>(
       signal: controller.signal,
     });
   } catch {
-    throw new NetworkError('Sunucuya ulaşılamadı.');
+    throw new NetworkError(tt("Sunucuya ulaşılamadı."));
   } finally {
     clearTimeout(timer);
   }
 
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new ApiError(response.status, data?.error || `İstek başarısız (${response.status}).`, data);
+    throw new ApiError(response.status, (data?.error ? tServer(data.error) : '') || tt("İstek başarısız ({0}).", response.status), data);
   }
   return data as T;
 }
@@ -91,12 +92,12 @@ export async function openPrivateFile(path: string): Promise<string | null> {
   const token = getToken();
   try {
     const res = await fetch(`${API_URL}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
-    if (!res.ok) return res.status === 404 ? 'Belge bulunamadı.' : 'Belge açılamadı.';
+    if (!res.ok) return res.status === 404 ? tt("Belge bulunamadı.") : tt("Belge açılamadı.");
     const url = URL.createObjectURL(await res.blob());
     window.open(url, '_blank', 'noopener');
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
     return null;
   } catch {
-    return 'Sunucuya ulaşılamadı.';
+    return tt("Sunucuya ulaşılamadı.");
   }
 }

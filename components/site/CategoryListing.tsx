@@ -28,6 +28,7 @@ import {
 import { useBooking } from '@/context/BookingContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useResponsive } from '@/hooks/useResponsive';
+import { lang, tt } from '@/utils/i18n';
 
 /** /hizmet/[kategori] ve /hizmet/[kategori]/[şehir-veya-semt] sayfaları */
 export function CategoryListing({ categorySlug, placeSlug }: { categorySlug: string; placeSlug?: string }) {
@@ -52,21 +53,32 @@ export function CategoryListing({ categorySlug, placeSlug }: { categorySlug: str
 
   if (!category || (placeSlug && !place)) {
     return (
-      <PageShell title="Sayfa bulunamadı" heading="Bu sayfa bulunamadı" lead="Aradığın kategori ya da bölge bulunamadı. Ana sayfadan aramaya devam edebilirsin.">
-        <Seo title="Sayfa bulunamadı" noindex />
+      <PageShell title={tt("Sayfa bulunamadı")} heading={tt("Bu sayfa bulunamadı")} lead={tt("Aradığın kategori ya da bölge bulunamadı. Ana sayfadan aramaya devam edebilirsin.")}>
+        <Seo title={tt("Sayfa bulunamadı")} noindex />
         <View className="mt-8 items-start">
-          <Button label="Ana sayfaya dön" variant="dark" onPress={() => router.push('/')} />
+          <Button label={tt("Ana sayfaya dön")} variant="dark" onPress={() => router.push('/')} />
         </View>
       </PageShell>
     );
   }
 
   const seo = CATEGORY_SEO[category.id];
-  const copy = categoryPageCopy(category.id, place, list.length);
+  const copyTr = categoryPageCopy(category.id, place, list.length);
+  // İngilizce seçiliyse başlık ve açıklama İngilizce kurulur (arama motoru başlığı Türkçe kalır)
+  const copy =
+    lang === 'en'
+      ? {
+          ...copyTr,
+          h1: `${tt(seo.phrase)} in ${place ? place.name : 'Türkiye'}`,
+          description: list.length
+            ? `See free slots of ${list.length} ${tt(seo.name).toLowerCase()} businesses${place ? ` in ${placeLabel(place)}` : ' on Bookly'}, compare prices and reviews, and book online without a phone call.`
+            : `There are no ${tt(seo.name).toLowerCase()} businesses on Bookly in ${place ? placeLabel(place) : 'this area'} yet. You can reach ${tt(seo.name).toLowerCase()} businesses listed on Google Maps below.`,
+        }
+      : copyTr;
   const path = categoryPath(category.id, place);
   const crumbs = [
     { name: 'Bookly', path: '/' },
-    { name: seo.name, path: categoryPath(category.id) },
+    { name: tt(seo.name), path: categoryPath(category.id) },
     ...(place?.kind === 'district' ? [{ name: place.city, path: categoryPath(category.id, placeOf(place.city, undefined, businesses)) }] : []),
     ...(place ? [{ name: place.name, path }] : []),
   ];
@@ -105,7 +117,7 @@ export function CategoryListing({ categorySlug, placeSlug }: { categorySlug: str
         </View>
       }
     >
-      <Seo title={copy.title} description={copy.description} path={path} noindex={list.length === 0} jsonLd={[itemList, breadcrumbJsonLd(crumbs)]} />
+      <Seo title={copyTr.title} description={copyTr.description} path={path} noindex={list.length === 0} jsonLd={[itemList, breadcrumbJsonLd(crumbs)]} />
 
       {nearby.length ? (
         <View className="flex-row flex-wrap mt-8" style={{ gap: 8 }}>
@@ -126,7 +138,7 @@ export function CategoryListing({ categorySlug, placeSlug }: { categorySlug: str
       {list.length === 0 ? (
         <View className={`mt-10 rounded-xl border border-dashed p-8 items-center ${isDark ? 'border-ink-700' : 'border-ink-300'}`}>
           <Text className={`text-[15px] text-center ${isDark ? 'text-ink-300' : 'text-ink-600'}`}>
-            {place ? `${placeLabel(place)} bölgesinde` : 'Şu an'} bu kategoride listelenen işletme yok.
+            {place ? tt("{0} bölgesinde", placeLabel(place)) : tt("Şu an")} {tt("bu kategoride listelenen işletme yok.")}
           </Text>
         </View>
       ) : (
@@ -141,7 +153,7 @@ export function CategoryListing({ categorySlug, placeSlug }: { categorySlug: str
           {isDesktop ? (
             <View className="mt-10">
               <Text accessibilityRole="header" aria-level={2} className={`font-display text-[22px] font-bold mb-4 ${isDark ? 'text-white' : 'text-ink-950'}`}>
-                Haritada
+                {tt("Haritada")}
               </Text>
               <BusinessMap businesses={list} height={420} />
             </View>
@@ -152,16 +164,15 @@ export function CategoryListing({ categorySlug, placeSlug }: { categorySlug: str
       <GoogleNearby
         query={`${seo.name} ${place ? placeLabel(place) : 'Ankara'}`}
         areaLabel={place ? placeLabel(place) : 'Ankara'}
-        categoryLabel={seo.name}
+        categoryLabel={tt(seo.name)}
       />
 
       <View className={`mt-14 pt-8 border-t ${isDark ? 'border-ink-800' : 'border-ink-200'}`} style={{ maxWidth: 760 }}>
         <Text accessibilityRole="header" aria-level={2} className={`text-[17px] font-semibold ${isDark ? 'text-white' : 'text-ink-950'}`}>
-          {seo.phrase} nasıl alınır?
+          {tt(seo.phrase)} {tt("nasıl alınır?")}
         </Text>
         <Text className={`text-[15px] leading-7 mt-2 ${isDark ? 'text-ink-300' : 'text-ink-600'}`}>
-          Listeden bir işletme seç, hizmetini ve uzmanını belirle, takvimde boş görünen saatlerden birine dokun. Randevun anında onaylanır ve
-          işletmenin takvimine düşer. Planın değişirse randevuna 2 saat kalana kadar ücretsiz iptal edebilir ya da saatini değiştirebilirsin.
+          {tt("Listeden bir işletme seç, hizmetini ve uzmanını belirle, takvimde boş görünen saatlerden birine dokun. Randevun anında onaylanır ve işletmenin takvimine düşer. Planın değişirse randevuna 2 saat kalana kadar ücretsiz iptal edebilir ya da saatini değiştirebilirsin.")}
         </Text>
       </View>
     </PageShell>

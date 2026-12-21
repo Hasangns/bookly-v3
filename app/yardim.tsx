@@ -7,66 +7,67 @@ import { useReducedMotion } from '@/components/motion/useReducedMotion';
 import { Seo } from '@/components/seo/Seo';
 import { PageShell } from '@/components/site/PageShell';
 import { useTheme } from '@/context/ThemeContext';
+import { tt } from '@/utils/i18n';
 
 type QA = { q: string; a: string };
 
 const GROUPS: { title: string; items: QA[] }[] = [
   {
-    title: 'Randevular',
+    title: tt("Randevular"),
     items: [
       {
-        q: 'Randevu almak ücretli mi?',
-        a: 'Hayır. Bookly üzerinden randevu almak ücretsizdir; hizmetin ücretini işletmeye ödersin. Bazı işletmeler yoğun saatler için kapora isteyebilir, bu durumda randevu ekranında açıkça yazar.',
+        q: tt("Randevu almak ücretli mi?"),
+        a: tt("Hayır. Bookly üzerinden randevu almak ücretsizdir; hizmetin ücretini işletmeye ödersin. Bazı işletmeler yoğun saatler için kapora isteyebilir, bu durumda randevu ekranında açıkça yazar."),
       },
       {
-        q: 'Randevumu nasıl iptal ederim?',
-        a: 'Randevularım sayfasında ilgili randevuyu bul ve "İptal et" düğmesini basılı tut. Randevu saatine 2 saatten fazla varsa iptal ücretsizdir. Son 2 saatte iptal için doğrudan işletmeyi araman gerekir.',
+        q: tt("Randevumu nasıl iptal ederim?"),
+        a: tt("Randevularım sayfasında ilgili randevuyu bul ve \"İptal et\" düğmesini basılı tut. Randevu saatine 2 saatten fazla varsa iptal ücretsizdir. Son 2 saatte iptal için doğrudan işletmeyi araman gerekir."),
       },
       {
-        q: 'Saatimi değiştirebilir miyim?',
-        a: 'Evet. Randevularım sayfasında "Saati değiştir"e dokun, yeni bir boş saat seç. İptalde olduğu gibi randevuya 2 saatten az kaldıysa değişikliği işletme üzerinden yapabilirsin.',
+        q: tt("Saatimi değiştirebilir miyim?"),
+        a: tt("Evet. Randevularım sayfasında \"Saati değiştir\"e dokun, yeni bir boş saat seç. İptalde olduğu gibi randevuya 2 saatten az kaldıysa değişikliği işletme üzerinden yapabilirsin."),
       },
       {
-        q: 'Randevumu takvimime ekleyebilir miyim?',
-        a: 'Randevu onaylandıktan sonra makbuz ekranındaki "Google Takvim\'e ekle" ya da ".ics indir" seçenekleriyle randevunu Google Takvim, Apple Takvim veya Outlook\'a ekleyebilirsin.',
+        q: tt("Randevumu takvimime ekleyebilir miyim?"),
+        a: tt("Randevu onaylandıktan sonra makbuz ekranındaki \"Google Takvim'e ekle\" ya da \".ics indir\" seçenekleriyle randevunu Google Takvim, Apple Takvim veya Outlook'a ekleyebilirsin."),
       },
       {
-        q: 'Aynı saate iki kişi randevu alabilir mi?',
-        a: 'Hayır. Bir saat seçip onayladığın anda o saat işletmenin takviminde kapanır. Aynı anda başka biri aynı saati seçerse ikinci kişiye "Bu saat az önce doldu" uyarısı gösterilir.',
+        q: tt("Aynı saate iki kişi randevu alabilir mi?"),
+        a: tt("Hayır. Bir saat seçip onayladığın anda o saat işletmenin takviminde kapanır. Aynı anda başka biri aynı saati seçerse ikinci kişiye \"Bu saat az önce doldu\" uyarısı gösterilir."),
       },
     ],
   },
   {
-    title: 'Hesap ve güvenlik',
+    title: tt("Hesap ve güvenlik"),
     items: [
       {
-        q: 'Google ile giriş yapamıyorum, ne yapmalıyım?',
-        a: 'Google ile giriş şu an test aşamasında ve yalnızca test listesine eklenmiş hesaplarla çalışıyor. E-posta adresinle birkaç saniyede kayıt olup aynı özellikleri kullanabilirsin.',
+        q: tt("Google ile giriş yapamıyorum, ne yapmalıyım?"),
+        a: tt("Google ile giriş şu an test aşamasında ve yalnızca test listesine eklenmiş hesaplarla çalışıyor. E-posta adresinle birkaç saniyede kayıt olup aynı özellikleri kullanabilirsin."),
       },
       {
-        q: 'Şifrem güvende mi?',
-        a: 'Şifren hiçbir zaman açık metin olarak saklanmaz; yalnızca geri döndürülemez bir özeti (bcrypt) tutulur. Google ile girişte şifren Bookly\'ye hiç gelmez.',
+        q: tt("Şifrem güvende mi?"),
+        a: tt("Şifren hiçbir zaman açık metin olarak saklanmaz; yalnızca geri döndürülemez bir özeti (bcrypt) tutulur. Google ile girişte şifren Bookly'ye hiç gelmez."),
       },
       {
-        q: 'Hesabımı nasıl silerim?',
-        a: 'Profil > Hesap ayarları > "Hesabımı sil" düğmesini basılı tut. Kişisel bilgilerin anonim hale getirilir ve ileri tarihli randevuların iptal edilir.',
+        q: tt("Hesabımı nasıl silerim?"),
+        a: tt("Profil > Hesap ayarları > \"Hesabımı sil\" düğmesini basılı tut. Kişisel bilgilerin anonim hale getirilir ve ileri tarihli randevuların iptal edilir."),
       },
     ],
   },
   {
-    title: 'İşletmeler ve yorumlar',
+    title: tt("İşletmeler ve yorumlar"),
     items: [
       {
-        q: 'İşletmemi Bookly\'ye nasıl eklerim?',
-        a: 'İşletmeler için sayfasından işletme hesabı aç. Belgelerini yükledikten sonra ekibimiz işletmeni doğrular ve profilin yayına alınır.',
+        q: tt("İşletmemi Bookly'ye nasıl eklerim?"),
+        a: tt("İşletmeler için sayfasından işletme hesabı aç. Belgelerini yükledikten sonra ekibimiz işletmeni doğrular ve profilin yayına alınır."),
       },
       {
-        q: '"Doğrulanmış işletme" ne demek?',
-        a: 'İşletmenin vergi levhası ve adres bilgileri kontrol edilmiş demektir. Doğrulanmamış işletmeler aramada listelenmez.',
+        q: tt("\"Doğrulanmış işletme\" ne demek?"),
+        a: tt("İşletmenin vergi levhası ve adres bilgileri kontrol edilmiş demektir. Doğrulanmamış işletmeler aramada listelenmez."),
       },
       {
-        q: 'Yorumlar gerçek mi?',
-        a: 'Yalnızca Bookly üzerinden randevu alıp o randevuya gitmiş kişiler değerlendirme yazabilir; her randevu için bir kez. Başlangıçta listelenen işletmeler ve ilk yorumları kurgusaldır, gerçek kişi ya da işletmelere ait değildir.',
+        q: tt("Yorumlar gerçek mi?"),
+        a: tt("Yalnızca Bookly üzerinden randevu alıp o randevuya gitmiş kişiler değerlendirme yazabilir; her randevu için bir kez. Başlangıçta listelenen işletmeler ve ilk yorumları kurgusaldır, gerçek kişi ya da işletmelere ait değildir."),
       },
     ],
   },
@@ -110,8 +111,8 @@ export default function HelpScreen() {
     })),
   };
   return (
-    <PageShell title="Yardım" heading="Yardım ve sık sorulan sorular" lead="Randevu, hesap ve işletmelerle ilgili en çok sorulan soruların cevapları burada.">
-      <Seo title="Yardım ve sık sorulan sorular" description="Bookly'de randevu alma, iptal, saat değiştirme, hesap güvenliği ve işletme doğrulama hakkında sık sorulan sorular." path="/yardim" jsonLd={faqLd} />
+    <PageShell title={tt("Yardım")} heading={tt("Yardım ve sık sorulan sorular")} lead={tt("Randevu, hesap ve işletmelerle ilgili en çok sorulan soruların cevapları burada.")}>
+      <Seo title={tt("Yardım ve sık sorulan sorular")} description={tt("Bookly'de randevu alma, iptal, saat değiştirme, hesap güvenliği ve işletme doğrulama hakkında sık sorulan sorular.")} path="/yardim" jsonLd={faqLd} />
       {GROUPS.map((g) => (
         <View key={g.title} className="mt-12">
           <Text accessibilityRole="header" aria-level={2} className={`text-sm font-semibold mb-1 ${isDark ? 'text-ink-400' : 'text-ink-500'}`}>
@@ -126,11 +127,11 @@ export default function HelpScreen() {
       ))}
       <View className={`mt-14 rounded-xl border p-6 flex-row items-center ${isDark ? 'bg-ink-900 border-ink-800' : 'bg-white border-ink-200'}`} style={{ gap: 16 }}>
         <View className="flex-1">
-          <Text className={`text-[17px] font-semibold ${isDark ? 'text-white' : 'text-ink-950'}`}>Cevabını bulamadın mı?</Text>
-          <Text className={`text-sm mt-1 ${isDark ? 'text-ink-300' : 'text-ink-600'}`}>İletişim formundan yaz, mesajın doğrudan ekibe ulaşsın.</Text>
+          <Text className={`text-[17px] font-semibold ${isDark ? 'text-white' : 'text-ink-950'}`}>{tt("Cevabını bulamadın mı?")}</Text>
+          <Text className={`text-sm mt-1 ${isDark ? 'text-ink-300' : 'text-ink-600'}`}>{tt("İletişim formundan yaz, mesajın doğrudan ekibe ulaşsın.")}</Text>
         </View>
         <Link href="/iletisim" className="h-10 px-4 rounded-lg bg-ink-950 text-white text-sm font-semibold leading-10">
-          İletişime geç
+          {tt("İletişime geç")}
         </Link>
       </View>
     </PageShell>

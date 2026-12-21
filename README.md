@@ -70,6 +70,10 @@ Bu hesaplar yalnızca kendi bilgisayarında denemek içindir. Depo gizli tutulma
 - **İşletmeler**: onayla, yayından kaldır, sayfasını / vitrinini / belgelerini / panelini aç.
 - **Randevular**, **Yorumlar** (uygunsuz yorumu kaldır), **Mesajlar** (iletişim formundan gelenler; Yanıtla e-posta programını açar).
 
+## Dil seçimi
+
+Üst menüdeki **TR / EN** düğmesiyle site Türkçe ya da İngilizce kullanılabilir. Menüler, düğmeler, uyarılar, yasal sayfalar ve sunucu hata mesajları çevrilir; işletmelerin kendi yazdığı içerik (hizmet adları, açıklamalar, yorumlar) olduğu gibi kalır. Yeni metin eklerken `AGENTS.md`'deki "Dil desteği" bölümüne bak.
+
 ## Değişiklik yapıp göndermek
 
 Herkes kendi **dalında** (branch) çalışır, işi bitince **Pull Request** açar, Hasan bakıp `main`'e alır. Böylece kimse başkasının işini bozmaz; bir şey ters giderse dal silinir, `main` sağlam kalır.

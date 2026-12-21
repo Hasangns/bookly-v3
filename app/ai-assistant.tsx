@@ -9,6 +9,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { Business } from '@/types';
 import { CoverImage } from '@/components/ui/CoverImage';
 import { askConcierge } from '@/utils/concierge';
+import { tt } from '@/utils/i18n';
 
 interface AIChatMessage {
   id: string;
@@ -27,25 +28,25 @@ export default function AIAssistantScreen() {
   const [isTyping, setIsTyping] = useState(false);
   const scrollViewRef = useRef<ScrollView>(null);
 
-  const greetingName = user.name && user.name !== 'Misafir Kullanıcı' ? user.name : 'Misafir';
+  const greetingName = user.name && user.name !== 'Misafir Kullanıcı' ? user.name : tt("Misafir");
 
   const [messages, setMessages] = useState<AIChatMessage[]>([
     {
       id: 'ai-init',
       sender: 'ai',
-      text: `Merhaba ${greetingName}! Ben Bookly asistanı. Size nasıl yardımcı olabilirim? Aradığınız hizmeti, semti veya bütçenizi doğal dille yazabilirsiniz.`,
-      timestamp: 'Şimdi',
+      text: tt("Merhaba {0}! Ben Bookly asistanı. Size nasıl yardımcı olabilirim? Aradığınız hizmeti, semti veya bütçenizi doğal dille yazabilirsiniz.", greetingName),
+      timestamp: tt("Şimdi"),
     },
   ]);
 
   const quickPrompts = [
-    'Şaşmaz sanayide periyodik yağ bakımı',
-    'Urla’da gün batımı akşam yemeği',
-    'Kadıköy’de seramik kaplama & oto yıkama',
-    'Tunalı’da sessiz çalışma locası ve kahve',
-    'Çankaya’da diş taşı temizliği & muayene',
-    'Yenimahalle’de kapalı halı saha rezervasyonu',
-    'Çankaya’da 600 TL altı saç kesimi',
+    tt("Şaşmaz sanayide periyodik yağ bakımı"),
+    tt("Urla’da gün batımı akşam yemeği"),
+    tt("Kadıköy’de seramik kaplama & oto yıkama"),
+    tt("Tunalı’da sessiz çalışma locası ve kahve"),
+    tt("Çankaya’da diş taşı temizliği & muayene"),
+    tt("Yenimahalle’de kapalı halı saha rezervasyonu"),
+    tt("Çankaya’da 600 TL altı saç kesimi"),
   ];
 
   const handleSendPrompt = (promptText?: string) => {
@@ -88,7 +89,7 @@ export default function AIAssistantScreen() {
         }`}
       >
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1">
-          <PageHeader title="Asistan" subtitle={aiEnabled ? 'Ne istediğini yaz, sana uygun işletmeleri bulalım' : 'Ne istediğini yaz, anahtar kelimelere göre bulalım'} />
+          <PageHeader title={tt("Asistan")} subtitle={aiEnabled ? tt("Ne istediğini yaz, sana uygun işletmeleri bulalım") : tt("Ne istediğini yaz, anahtar kelimelere göre bulalım")} />
 
           <ScrollView
             ref={scrollViewRef}
@@ -134,7 +135,7 @@ export default function AIAssistantScreen() {
                             isDark ? 'bg-ink-900 border-ink-800' : 'bg-white border-ink-200'
                           }`}
                         >
-                          <CoverImage alt={`${b.name} fotoğrafı`} uri={b.imageUrl} categoryId={b.categoryId} className="w-16 h-16 rounded-xl mr-3" iconSize={24} />
+                          <CoverImage alt={tt("{0} fotoğrafı", b.name)} uri={b.imageUrl} categoryId={b.categoryId} className="w-16 h-16 rounded-xl mr-3" iconSize={24} />
                           <View className="flex-1">
                             <Text className={`text-xs font-bold ${isDark ? 'text-white' : 'text-ink-900'}`} numberOfLines={1}>
                               {b.name}
@@ -144,10 +145,10 @@ export default function AIAssistantScreen() {
                             </Text>
                             <View className="flex-row items-center mt-1 gap-2">
                               <Text className={`text-[10px] font-bold ${isDark ? 'text-amber-400' : 'text-amber-600'}`}>
-                                ★ {b.reviewCount ? b.rating.toFixed(1) : 'Yeni'}
+                                ★ {b.reviewCount ? b.rating.toFixed(1) : tt("Yeni")}
                               </Text>
                               <Text className={`text-[10px] ${isDark ? 'text-ink-400' : 'text-ink-500'}`}>
-                                {b.reviewCount ? `${b.reviewCount} değerlendirme` : ''}
+                                {b.reviewCount ? tt("{0} değerlendirme", b.reviewCount) : ''}
                               </Text>
                             </View>
                             <View className="flex-row gap-2 mt-2">
@@ -158,14 +159,14 @@ export default function AIAssistantScreen() {
                                 }`}
                               >
                                 <Text className={`text-[10px] font-bold ${isDark ? 'text-ink-300' : 'text-ink-700'}`}>
-                                  Detay
+                                  {tt("Detay")}
                                 </Text>
                               </TouchableOpacity>
                               <TouchableOpacity
                                 onPress={() => router.push(`/booking/${b.id}` as any)}
                                 className="px-3 py-1 bg-brand-600 rounded-lg shadow-xs"
                               >
-                                <Text className="text-[10px] font-bold text-white">Randevu Al</Text>
+                                <Text className="text-[10px] font-bold text-white">{tt("Randevu Al")}</Text>
                               </TouchableOpacity>
                             </View>
                           </View>
@@ -184,7 +185,7 @@ export default function AIAssistantScreen() {
                 }`}
               >
                 <Text className={`text-xs font-bold italic ${isDark ? 'text-brand-400' : 'text-brand-600'}`}>
-                  Uygun işletmeler aranıyor…
+                  {tt("Uygun işletmeler aranıyor…")}
                 </Text>
               </View>
             )}
@@ -214,7 +215,7 @@ export default function AIAssistantScreen() {
             }`}
           >
             <TextInput
-              placeholder="Ne tür bir hizmet arıyorsunuz? (Örn: Çankaya'da masaj...)"
+              placeholder={tt("Ne tür bir hizmet arıyorsunuz? (Örn: Çankaya'da masaj...)")}
               placeholderTextColor={isDark ? '#655C52' : '#8C8276'}
               value={inputText}
               onChangeText={setInputText}

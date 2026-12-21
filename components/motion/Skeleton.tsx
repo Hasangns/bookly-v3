@@ -3,6 +3,7 @@ import { Animated, View } from 'react-native';
 
 import { useTheme } from '@/context/ThemeContext';
 import { NATIVE_DRIVER, useReducedMotion } from './useReducedMotion';
+import { tt } from '@/utils/i18n';
 
 /** Yükleme sırasında içeriğin yerini tutan, nefes alan gri blok. */
 export function SkeletonBlock({ className = '', style }: { className?: string; style?: any }) {
@@ -33,7 +34,7 @@ export function AppointmentCardSkeleton() {
   const { isDark } = useTheme();
   return (
     <View
-      accessibilityLabel="Yükleniyor"
+      accessibilityLabel={tt("Yükleniyor")}
       className={`rounded-2xl border p-4 mb-3 ${isDark ? 'bg-ink-900 border-ink-800' : 'bg-white border-ink-200'}`}
     >
       <View className="flex-row items-center">

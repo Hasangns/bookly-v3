@@ -4,6 +4,7 @@ import { Platform, Pressable, Text, View } from 'react-native';
 
 import { useTheme } from '@/context/ThemeContext';
 import { loadStoredJSON, saveStoredJSON } from '@/utils/storage';
+import { tt } from '@/utils/i18n';
 
 /**
  * Çerez / üçüncü taraf içerik izni (KVKK ve ePrivacy'ye uygun, varsayılan: yalnızca zorunlu).
@@ -64,16 +65,15 @@ function CookieBanner({ onAccept, onReject }: { onAccept: () => void; onReject: 
     >
       <View
         accessibilityRole={'dialog' as any}
-        accessibilityLabel="Çerez tercihleri"
+        accessibilityLabel={tt("Çerez tercihleri")}
         className={`w-full rounded-xl border p-5 shadow-2xl ${isDark ? 'bg-ink-900 border-ink-700' : 'bg-white border-ink-200'}`}
         style={{ maxWidth: 760 }}
       >
-        <Text className={`text-[15px] font-semibold ${isDark ? 'text-white' : 'text-ink-950'}`}>Çerez tercihlerin</Text>
+        <Text className={`text-[15px] font-semibold ${isDark ? 'text-white' : 'text-ink-950'}`}>{tt("Çerez tercihlerin")}</Text>
         <Text className={`text-sm leading-6 mt-1.5 ${isDark ? 'text-ink-300' : 'text-ink-600'}`}>
-          Oturumunu ve tercihlerini hatırlamak için yalnızca zorunlu depolama kullanıyoruz. İşletme konumlarını göstermek için
-          Google Haritalar'ı yüklememize izin verirsen Google kendi çerezlerini kullanabilir.{' '}
+          {tt("Oturumunu ve tercihlerini hatırlamak için yalnızca zorunlu depolama kullanıyoruz. İşletme konumlarını göstermek için Google Haritalar'ı yüklememize izin verirsen Google kendi çerezlerini kullanabilir.")}{' '}
           <Link href="/legal/cookies" className={`underline ${isDark ? 'text-white' : 'text-ink-950'}`}>
-            Çerez politikası
+            {tt("Çerez politikası")}
           </Link>
         </Text>
         <View className="flex-row flex-wrap justify-end mt-4" style={{ gap: 8 }}>
@@ -82,10 +82,10 @@ function CookieBanner({ onAccept, onReject }: { onAccept: () => void; onReject: 
             accessibilityRole="button"
             className={`h-10 px-4 rounded-lg justify-center border ${isDark ? 'border-ink-600 hover:bg-ink-800' : 'border-ink-300 hover:bg-ink-50'}`}
           >
-            <Text className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-ink-900'}`}>Yalnızca zorunlu</Text>
+            <Text className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-ink-900'}`}>{tt("Yalnızca zorunlu")}</Text>
           </Pressable>
           <Pressable onPress={onAccept} accessibilityRole="button" className="h-10 px-4 rounded-lg justify-center bg-ink-950 hover:bg-ink-800">
-            <Text className="text-sm font-semibold text-white">Haritaya da izin ver</Text>
+            <Text className="text-sm font-semibold text-white">{tt("Haritaya da izin ver")}</Text>
           </Pressable>
         </View>
       </View>

@@ -1,3 +1,4 @@
+import { tt } from '@/utils/i18n';
 /**
  * İşletme sayfasının (vitrin) bölümleri. İşletme sahibi sırayı değiştirebilir, bölüm gizleyebilir
  * ya da hazır düzenlerden birini seçebilir. Başlık, puan ve randevu kartı her zaman görünür.
@@ -5,12 +6,12 @@
 export type SectionId = 'photos' | 'services' | 'about' | 'highlights' | 'staff' | 'reviews';
 
 export const SECTIONS: { id: SectionId; label: string; hint: string; icon: string }[] = [
-  { id: 'photos', label: 'Fotoğraflar', hint: 'Kapak ve galeri fotoğrafları', icon: 'images-outline' },
-  { id: 'services', label: 'Hizmetler ve fiyatlar', hint: 'Müşterinin seçeceği hizmetler', icon: 'pricetags-outline' },
-  { id: 'about', label: 'Hakkında', hint: 'Tanıtım yazın ve olanaklar', icon: 'information-circle-outline' },
-  { id: 'highlights', label: 'Yorumlardan öne çıkanlar', hint: 'Müşterilerin en çok övdüğü yönler', icon: 'sparkles-outline' },
-  { id: 'staff', label: 'Ekip', hint: 'Çalışanların ve unvanları', icon: 'people-outline' },
-  { id: 'reviews', label: 'Değerlendirmeler', hint: 'Müşteri yorumları', icon: 'chatbubble-ellipses-outline' },
+  { id: 'photos', label: tt("Fotoğraflar"), hint: tt("Kapak ve galeri fotoğrafları"), icon: 'images-outline' },
+  { id: 'services', label: tt("Hizmetler ve fiyatlar"), hint: tt("Müşterinin seçeceği hizmetler"), icon: 'pricetags-outline' },
+  { id: 'about', label: tt("Hakkında"), hint: tt("Tanıtım yazın ve olanaklar"), icon: 'information-circle-outline' },
+  { id: 'highlights', label: tt("Yorumlardan öne çıkanlar"), hint: tt("Müşterilerin en çok övdüğü yönler"), icon: 'sparkles-outline' },
+  { id: 'staff', label: tt("Ekip"), hint: tt("Çalışanların ve unvanları"), icon: 'people-outline' },
+  { id: 'reviews', label: tt("Değerlendirmeler"), hint: tt("Müşteri yorumları"), icon: 'chatbubble-ellipses-outline' },
 ];
 
 export const DEFAULT_ORDER: SectionId[] = ['photos', 'services', 'about', 'highlights', 'staff', 'reviews'];
@@ -18,29 +19,29 @@ export const DEFAULT_ORDER: SectionId[] = ['photos', 'services', 'about', 'highl
 export const TEMPLATES: { id: string; name: string; description: string; order: SectionId[]; hidden: SectionId[] }[] = [
   {
     id: 'klasik',
-    name: 'Klasik',
-    description: 'Önce fotoğraflar, sonra hizmetler. Çoğu işletme için uygun.',
+    name: tt("Klasik"),
+    description: tt("Önce fotoğraflar, sonra hizmetler. Çoğu işletme için uygun."),
     order: ['photos', 'services', 'about', 'highlights', 'staff', 'reviews'],
     hidden: [],
   },
   {
     id: 'hizmet',
-    name: 'Hizmetler önde',
-    description: 'Fiyat listesi en üstte. Berber, oto servis, klinik gibi işletmeler için.',
+    name: tt("Hizmetler önde"),
+    description: tt("Fiyat listesi en üstte. Berber, oto servis, klinik gibi işletmeler için."),
     order: ['services', 'reviews', 'about', 'staff', 'photos', 'highlights'],
     hidden: [],
   },
   {
     id: 'yorum',
-    name: 'Yorumlar önde',
-    description: 'Müşteri yorumları ve öne çıkanlar en üstte. Puanı yüksek işletmeler için.',
+    name: tt("Yorumlar önde"),
+    description: tt("Müşteri yorumları ve öne çıkanlar en üstte. Puanı yüksek işletmeler için."),
     order: ['highlights', 'reviews', 'services', 'photos', 'about', 'staff'],
     hidden: [],
   },
   {
     id: 'sade',
-    name: 'Sade',
-    description: 'Yalnızca hizmetler, hakkında ve yorumlar. Fotoğrafı az olan işletmeler için.',
+    name: tt("Sade"),
+    description: tt("Yalnızca hizmetler, hakkında ve yorumlar. Fotoğrafı az olan işletmeler için."),
     order: ['services', 'about', 'reviews', 'photos', 'highlights', 'staff'],
     hidden: ['photos', 'highlights', 'staff'],
   },

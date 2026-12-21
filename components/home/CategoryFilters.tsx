@@ -6,6 +6,7 @@ import { categories } from '@/data/mock';
 import type { CategoryId } from '@/types';
 import { useTheme } from '@/context/ThemeContext';
 import { PillGlide } from '@/components/motion/PillGlide';
+import { tt } from '@/utils/i18n';
 
 type CategoryFiltersProps = {
   selectedId: CategoryId;
@@ -43,7 +44,7 @@ export function CategoryFilters({ selectedId, onSelect }: CategoryFiltersProps) 
         <PillGlide
           items={categories.map((c) => ({
             id: c.id,
-            label: c.label,
+            label: tt(c.label),
             icon: (active: boolean) => (
               <Ionicons name={c.icon as any} size={15} color={active ? (isDark ? '#17130F' : '#FFFFFF') : isDark ? '#A39A8E' : '#655C52'} />
             ),
@@ -51,7 +52,7 @@ export function CategoryFilters({ selectedId, onSelect }: CategoryFiltersProps) 
           selectedId={selectedId}
           onSelect={(id) => onSelect(id as CategoryId)}
           isDark={isDark}
-          accessibilityLabel="Kategoriler"
+          accessibilityLabel={tt("Kategoriler")}
         />
       </ScrollView>
     </View>

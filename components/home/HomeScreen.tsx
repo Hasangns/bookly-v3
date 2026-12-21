@@ -28,6 +28,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { DESKTOP_MAX_WIDTH, useResponsive } from '@/hooks/useResponsive';
 import type { Business, CategoryId } from '@/types';
 import { firstOpenSlot } from '@/utils/slots';
+import { popularLabel, tt } from '@/utils/i18n';
 
 const PAGE = 12;
 const POPULAR = popularSearches(5);
@@ -65,20 +66,20 @@ function CityPicker({ value, cities, onChange }: { value: string; cities: string
   const [q, setQ] = useState('');
   const shown = useMemo(() => {
     const k = q.trim().toLocaleLowerCase('tr-TR');
-    return ['', ...cities].filter((c) => !k || (c || 'tüm şehirler').toLocaleLowerCase('tr-TR').includes(k));
+    return ['', ...cities].filter((c) => !k || (c || tt("tüm şehirler")).toLocaleLowerCase('tr-TR').includes(k));
   }, [cities, q]);
   return (
     <View style={{ zIndex: 20 }}>
       <Pressable
         onPress={() => setOpen((v) => !v)}
         accessibilityRole="button"
-        accessibilityLabel={`Şehir: ${value || 'Tüm şehirler'}`}
+        accessibilityLabel={tt("Şehir: {0}", value || tt("Tüm şehirler"))}
         accessibilityState={{ expanded: open }}
         className="h-12 flex-row items-center px-4 rounded-lg hover:bg-ink-50"
         style={{ minWidth: 170 }}
       >
         <Ionicons name="location-outline" size={18} color="#655C52" />
-        <Text className="text-[15px] text-ink-900 ml-2 flex-1">{value || 'Tüm şehirler'}</Text>
+        <Text className="text-[15px] text-ink-900 ml-2 flex-1">{value || tt("Tüm şehirler")}</Text>
         <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={16} color="#655C52" />
       </Pressable>
       {open ? (
@@ -88,9 +89,9 @@ function CityPicker({ value, cities, onChange }: { value: string; cities: string
             <TextInput
               value={q}
               onChangeText={setQ}
-              placeholder="İl ara"
+              placeholder={tt("İl ara")}
               placeholderTextColor="#8C8276"
-              accessibilityLabel="İl ara"
+              accessibilityLabel={tt("İl ara")}
               autoFocus
               className="flex-1 h-11 ml-2 text-[15px] text-ink-950"
               style={{ outlineStyle: 'none' } as any}
@@ -108,7 +109,7 @@ function CityPicker({ value, cities, onChange }: { value: string; cities: string
                 accessibilityRole="button"
                 className="px-4 py-2.5 flex-row items-center justify-between hover:bg-ink-50"
               >
-                <Text className={`text-sm ${c === value ? 'font-semibold text-ink-950' : 'text-ink-700'}`}>{c || 'Tüm şehirler'}</Text>
+                <Text className={`text-sm ${c === value ? 'font-semibold text-ink-950' : 'text-ink-700'}`}>{c || tt("Tüm şehirler")}</Text>
                 {c === value ? <Ionicons name="checkmark" size={16} color="#C2410C" /> : null}
               </Pressable>
             ))}
@@ -125,7 +126,7 @@ function OpenToday({ list, city }: { list: Business[]; city: string }) {
     () =>
       list
         .map((b) => ({ b, slot: firstOpenSlot(b) }))
-        .filter((r) => Boolean(r.slot?.label.startsWith('Bugün')))
+        .filter((r) => Boolean(r.slot?.label.startsWith(tt("Bugün"))))
         .sort((a, b) => b.b.rating - a.b.rating)
         .slice(0, 4),
     [list]
@@ -135,13 +136,13 @@ function OpenToday({ list, city }: { list: Business[]; city: string }) {
     () =>
       list
         .map((b) => ({ b, slot: firstOpenSlot(b) }))
-        .filter((r) => r.slot?.label.startsWith('Yarın'))
+        .filter((r) => r.slot?.label.startsWith(tt("Yarın")))
         .sort((a, b) => b.b.rating - a.b.rating)
         .slice(0, 4),
     [list]
   );
   const shown = rows.length ? rows : tomorrow;
-  const dayWord = rows.length ? 'Bugün' : 'Yarın';
+  const dayWord = rows.length ? tt("Bugün") : tt("Yarın");
   const { isDark } = useTheme();
   const t = isDark
     ? { box: 'bg-ink-900 border-ink-800', strong: 'text-white', soft: 'text-ink-400', line: 'border-ink-800', chip: 'border-ink-700 hover:border-ink-300', chipText: 'text-ink-100' }
@@ -149,11 +150,11 @@ function OpenToday({ list, city }: { list: Business[]; city: string }) {
   return (
     <View className={`rounded-xl border p-5 ${t.box}`}>
       <View className="flex-row items-center justify-between">
-        <Text className={`text-[15px] font-semibold ${t.strong}`}>{dayWord} boş saati olanlar</Text>
-        <Text className={`text-xs ${t.soft}`}>{city || 'Tüm şehirler'}</Text>
+        <Text className={`text-[15px] font-semibold ${t.strong}`}>{dayWord} {tt("boş saati olanlar")}</Text>
+        <Text className={`text-xs ${t.soft}`}>{city || tt("Tüm şehirler")}</Text>
       </View>
       {shown.length === 0 ? (
-        <Text className={`text-sm mt-4 leading-6 ${t.soft}`}>Bu şehirde önümüzdeki günler için boş saat bulunamadı.</Text>
+        <Text className={`text-sm mt-4 leading-6 ${t.soft}`}>{tt("Bu şehirde önümüzdeki günler için boş saat bulunamadı.")}</Text>
       ) : (
         <View className="mt-2">
           {shown.map(({ b, slot }, i) => {
@@ -165,7 +166,7 @@ function OpenToday({ list, city }: { list: Business[]; city: string }) {
                     {b.name}
                   </Text>
                   <Text className={`text-xs mt-0.5 ${t.soft}`} numberOfLines={1}>
-                    {categoryName(b.categoryId)} · {businessDistrict(b)}, {businessCity(b)}
+                    {tt(categoryName(b.categoryId))} · {businessDistrict(b)}, {businessCity(b)}
                   </Text>
                 </Pressable>
                 <View className="flex-row mt-2" style={{ gap: 6 }}>
@@ -174,7 +175,7 @@ function OpenToday({ list, city }: { list: Business[]; city: string }) {
                       key={x}
                       onPress={() => router.push(`/booking/${b.id}` as any)}
                       accessibilityRole="button"
-                      accessibilityLabel={`${b.name}, ${dayWord.toLocaleLowerCase('tr-TR')} ${x} için randevu al`}
+                      accessibilityLabel={tt("{0}, {1} {2} için randevu al", b.name, dayWord.toLocaleLowerCase('tr-TR'), x)}
                       className={`h-8 px-3 rounded-md border justify-center ${t.chip}`}
                     >
                       <Text className={`text-[13px] font-semibold tabular-nums ${t.chipText}`}>{x}</Text>
@@ -201,14 +202,14 @@ export function BusinessBand({ compact }: { compact?: boolean }) {
     >
       <View className={compact ? '' : 'flex-1'}>
         <Text accessibilityRole="header" aria-level={2} className={`font-display text-[24px] leading-8 font-bold ${isDark ? 'text-white' : 'text-ink-950'}`}>
-          İşletmeni Bookly'ye ekle
+          {tt("İşletmeni Bookly'ye ekle")}
         </Text>
         <Text className={`text-[15px] leading-6 mt-2 ${isDark ? 'text-ink-300' : 'text-ink-600'}`} style={{ maxWidth: 560 }}>
-          Randevularını tek takvimden yönet, boş saatlerini yeni müşterilere aç. Kurulum 10 dakika sürer; pilot döneminde ücret alınmaz.
+          {tt("Randevularını tek takvimden yönet, boş saatlerini yeni müşterilere aç. Kurulum 10 dakika sürer; pilot döneminde ücret alınmaz.")}
         </Text>
       </View>
       <View className={compact ? 'items-start' : ''}>
-        <Button label="İşletmeler için" iconRight="arrow-forward" variant={isDark ? 'inverse' : 'dark'} onPress={() => router.push('/isletmeler-icin' as any)} />
+        <Button label={tt("İşletmeler için")} iconRight="arrow-forward" variant={isDark ? 'inverse' : 'dark'} onPress={() => router.push('/isletmeler-icin' as any)} />
       </View>
     </View>
   );
@@ -221,10 +222,10 @@ function HeroInput({ value, onChange, onSubmit }: { value: string; onChange: (v:
       value={value}
       onChangeText={onChange}
       onSubmitEditing={onSubmit}
-      placeholder="Hizmet veya işletme adı, ör. saç kesimi"
+      placeholder={tt("Hizmet veya işletme adı, ör. saç kesimi")}
       placeholderTextColor="#8C8276"
       returnKeyType="search"
-      accessibilityLabel="Hizmet veya işletme ara"
+      accessibilityLabel={tt("Hizmet veya işletme ara")}
       className="flex-1 h-12 ml-2.5 text-[15px] text-ink-950"
       style={{ outlineStyle: 'none' } as any}
     />
@@ -280,35 +281,35 @@ export function HomeScreen() {
 
   const resultsTitle = searching
     ? query.trim()
-      ? `“${query.trim()}” için sonuçlar`
-      : `${CATEGORY_SEO[categoryId]?.name || 'Sonuçlar'}${city ? ` · ${city}` : ''}`
+      ? tt("“{0}” için sonuçlar", query.trim())
+      : `${CATEGORY_SEO[categoryId]?.name ? tt(CATEGORY_SEO[categoryId].name) : tt("Sonuçlar")}${city ? ` · ${city}` : ''}`
     : city
-      ? `${city} için öne çıkanlar`
-      : 'En yüksek puanlı işletmeler';
+      ? tt("{0} için öne çıkanlar", city)
+      : tt("En yüksek puanlı işletmeler");
 
   const mapAction = (
     <Pressable onPress={() => setViewMode('map')} className="flex-row items-center" accessibilityRole="button" style={{ gap: 6 }}>
       <Ionicons name="map-outline" size={16} color={isDark ? '#E3DBD0' : '#1C1814'} />
-      <Text className={`text-sm font-semibold underline ${isDark ? 'text-ink-100' : 'text-ink-900'}`}>Haritada gör</Text>
+      <Text className={`text-sm font-semibold underline ${isDark ? 'text-ink-100' : 'text-ink-900'}`}>{tt("Haritada gör")}</Text>
     </Pressable>
   );
 
   const feeds = (
     <View>
       {!searching && forYou.length > 0 ? (
-        <RecommendationFeed title="İlgi alanlarına göre" subtitle="Profilindeki ilgi alanlarından seçtiklerimiz" businesses={forYou} />
+        <RecommendationFeed title={tt("İlgi alanlarına göre")} subtitle={tt("Profilindeki ilgi alanlarından seçtiklerimiz")} businesses={forYou} />
       ) : null}
       <RecommendationFeed
         title={resultsTitle}
-        subtitle={searching ? undefined : 'Puanı ve değerlendirme sayısı yüksek, doğrulanmış işletmeler'}
+        subtitle={searching ? undefined : tt("Puanı ve değerlendirme sayısı yüksek, doğrulanmış işletmeler")}
         businesses={results.slice(0, visible)}
         total={results.length}
         action={isDesktop ? mapAction : undefined}
-        emptyMessage="Bu aramaya uyan işletme bulamadık. Farklı bir hizmet adı dene ya da şehri “Tüm şehirler” yap."
+        emptyMessage={tt("Bu aramaya uyan işletme bulamadık. Farklı bir hizmet adı dene ya da şehri “Tüm şehirler” yap.")}
       />
       {results.length > visible ? (
         <View className="items-center px-4 mt-2">
-          <Button label={`Daha fazla göster (${results.length - visible})`} variant="outline" onPress={() => setVisible((v) => v + PAGE)} />
+          <Button label={tt("Daha fazla göster ({0})", results.length - visible)} variant="outline" onPress={() => setVisible((v) => v + PAGE)} />
         </View>
       ) : null}
     </View>
@@ -328,7 +329,7 @@ export function HomeScreen() {
               <View className="flex-1">
                 <SearchBar value={query} onChangeText={setQuery} hideCancel />
               </View>
-              <Button label="Listeye dön" icon="list-outline" variant="dark" onPress={() => setViewMode('list')} />
+              <Button label={tt("Listeye dön")} icon="list-outline" variant="dark" onPress={() => setViewMode('list')} />
             </View>
             <View className="flex-1 pb-6">
               <BusinessMap businesses={results} fill fallback={<InteractiveMapView businesses={results} />} />
@@ -352,10 +353,10 @@ export function HomeScreen() {
                     className={`font-display text-[52px] leading-[58px] font-extrabold ${isDark ? 'text-white' : 'text-ink-950'}`}
                     style={{ maxWidth: 620 }}
                   >
-                    Yakınındaki işletmelerden online randevu al.
+                    {tt("Yakınındaki işletmelerden online randevu al.")}
                   </Text>
                   <Text className={`text-lg leading-7 mt-5 ${isDark ? 'text-ink-300' : 'text-ink-600'}`} style={{ maxWidth: 560 }}>
-                    Kuaför, berber, klinik, halı saha ve daha fazlası. Boş saatleri gör, fiyatları karşılaştır, telefon açmadan yerini ayırt.
+                    {tt("Kuaför, berber, klinik, halı saha ve daha fazlası. Boş saatleri gör, fiyatları karşılaştır, telefon açmadan yerini ayırt.")}
                   </Text>
                 </FadeIn>
 
@@ -377,19 +378,19 @@ export function HomeScreen() {
                     }}
                   />
                   <Pressable onPress={scrollToResults} accessibilityRole="button" className="h-12 px-6 rounded-lg bg-brand-600 hover:bg-brand-700 justify-center ml-1">
-                    <Text className="text-[15px] font-semibold text-white">Ara</Text>
+                    <Text className="text-[15px] font-semibold text-white">{tt("Ara", "search")}</Text>
                   </Pressable>
                 </View>
 
                 <View className="flex-row flex-wrap items-center mt-5" style={{ columnGap: 14, rowGap: 6 }}>
-                  <Text className={`text-sm ${isDark ? 'text-ink-400' : 'text-ink-500'}`}>Sık arananlar:</Text>
+                  <Text className={`text-sm ${isDark ? 'text-ink-400' : 'text-ink-500'}`}>{tt("Sık arananlar:")}</Text>
                   {POPULAR.map((p) => (
                     <Link
                       key={p.path}
                       href={p.path as any}
                       className={`text-sm underline ${isDark ? 'text-ink-200 hover:text-white' : 'text-ink-700 hover:text-ink-950'}`}
                     >
-                      {p.label}
+                      {popularLabel(p.label)}
                     </Link>
                   ))}
                 </View>
@@ -434,7 +435,7 @@ export function HomeScreen() {
             </View>
             <Pressable onPress={() => setViewMode('list')} className="h-12 px-3.5 rounded-lg bg-ink-950 flex-row items-center" accessibilityRole="button">
               <Ionicons name="list-outline" size={18} color="#FFFFFF" />
-              <Text className="text-[13px] font-semibold ml-1.5 text-white">Liste</Text>
+              <Text className="text-[13px] font-semibold ml-1.5 text-white">{tt("Liste")}</Text>
             </Pressable>
           </View>
           <BusinessMap businesses={results} fill fallback={<InteractiveMapView businesses={results} />} />
@@ -447,7 +448,7 @@ export function HomeScreen() {
               aria-level={1}
               className={`font-display text-[28px] leading-[34px] font-extrabold ${isDark ? 'text-white' : 'text-ink-950'}`}
             >
-              Yakınındaki işletmelerden online randevu al.
+              {tt("Yakınındaki işletmelerden online randevu al.")}
             </Text>
             <View className="flex-row items-center mt-4" style={{ gap: 8 }}>
               <View className="flex-1">
@@ -457,7 +458,7 @@ export function HomeScreen() {
                 onPress={() => setViewMode('map')}
                 className={`h-12 w-12 rounded-lg border items-center justify-center ${isDark ? 'bg-ink-900 border-ink-700' : 'bg-white border-ink-300'}`}
                 accessibilityRole="button"
-                accessibilityLabel="Haritada gör"
+                accessibilityLabel={tt("Haritada gör")}
               >
                 <Ionicons name="map-outline" size={20} color={isDark ? '#E3DBD0' : '#1C1814'} />
               </Pressable>

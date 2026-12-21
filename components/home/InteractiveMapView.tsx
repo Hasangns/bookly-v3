@@ -7,6 +7,7 @@ import { useBooking } from '@/context/BookingContext';
 import { useTheme } from '@/context/ThemeContext';
 import { turkeyCities } from '@/data/mock';
 import { AnimatedHeart } from '@/components/motion/AnimatedHeart';
+import { tt } from '@/utils/i18n';
 
 interface InteractiveMapViewProps {
   businesses: Business[];
@@ -17,13 +18,13 @@ export function InteractiveMapView({ businesses }: InteractiveMapViewProps) {
   const { favorites, toggleFavorite } = useBooking();
   const { isDark } = useTheme();
 
-  const [selectedCity, setSelectedCity] = useState<string>('Tümü');
-  const [selectedDistrict, setSelectedDistrict] = useState<string>('Tümü');
+  const [selectedCity, setSelectedCity] = useState<string>(tt("Tümü"));
+  const [selectedDistrict, setSelectedDistrict] = useState<string>(tt("Tümü"));
   const [selectedBusiness, setSelectedBusiness] = useState<Business | null>(businesses[0] || null);
 
-  const cityList = ['Tümü', ...Object.keys(turkeyCities)];
+  const cityList = [tt("Tümü"), ...Object.keys(turkeyCities)];
   const availableDistricts =
-    selectedCity === 'Tümü' ? ['Tümü'] : ['Tümü', ...(turkeyCities[selectedCity] || [])];
+    selectedCity === 'Tümü' ? [tt("Tümü")] : [tt("Tümü"), ...(turkeyCities[selectedCity] || [])];
 
   const filteredBusinesses = businesses.filter((b) => {
     const cityOk =
@@ -36,7 +37,7 @@ export function InteractiveMapView({ businesses }: InteractiveMapViewProps) {
 
   const handleCitySelect = (city: string) => {
     setSelectedCity(city);
-    setSelectedDistrict('Tümü');
+    setSelectedDistrict(tt("Tümü"));
   };
 
   const handleOpenExternalMap = (business: Business) => {
@@ -82,7 +83,7 @@ export function InteractiveMapView({ businesses }: InteractiveMapViewProps) {
                     isSelected ? 'text-white' : isDark ? 'text-ink-200' : 'text-ink-700'
                   }`}
                 >
-                  {city === 'Tümü' ? '🇹🇷 Tüm Türkiye' : city}
+                  {city === 'Tümü' ? tt("🇹🇷 Tüm Türkiye") : city}
                 </Text>
               </TouchableOpacity>
             );
@@ -255,21 +256,21 @@ export function InteractiveMapView({ businesses }: InteractiveMapViewProps) {
         >
           <Ionicons name="navigate-circle" size={18} color={isDark ? '#F08A50' : '#C2410C'} />
           <Text className={`text-xs font-bold ml-1.5 ${isDark ? 'text-white' : 'text-ink-800'}`}>
-            {selectedCity === 'Tümü' ? 'Tüm Türkiye' : selectedCity} ({filteredBusinesses.length} Nokta)
+            {selectedCity === 'Tümü' ? tt("Tüm Türkiye") : selectedCity} ({filteredBusinesses.length} {tt("Nokta)")}
           </Text>
         </View>
 
         <TouchableOpacity
           onPress={() => {
             const query = encodeURIComponent(
-              `${selectedCity === 'Tümü' ? 'Türkiye' : selectedCity} Kuaför Restoran Oto Sanayi`
+              tt("{0} Kuaför Restoran Oto Sanayi", selectedCity === 'Tümü' ? tt("Türkiye") : selectedCity)
             );
             Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${query}`);
           }}
           className="absolute top-3 right-4 bg-brand-600 px-3 py-1.5 rounded-full flex-row items-center shadow-md"
         >
           <Ionicons name="map-outline" size={14} color="#FFFFFF" />
-          <Text className="text-[11px] font-bold text-white ml-1">Canlı GPS Aç</Text>
+          <Text className="text-[11px] font-bold text-white ml-1">{tt("Canlı GPS Aç")}</Text>
         </TouchableOpacity>
       </View>
 
@@ -313,7 +314,7 @@ export function InteractiveMapView({ businesses }: InteractiveMapViewProps) {
                 >
                   <Ionicons name="star" size={11} color="#F59E0B" />
                   <Text className={`text-[11px] font-bold ml-1 ${isDark ? 'text-amber-300' : 'text-amber-900'}`}>
-                    {selectedBusiness.reviewCount ? `${selectedBusiness.rating.toFixed(1)} (${selectedBusiness.reviewCount})` : 'Yeni'}
+                    {selectedBusiness.reviewCount ? `${selectedBusiness.rating.toFixed(1)} (${selectedBusiness.reviewCount})` : tt("Yeni")}
                   </Text>
                 </View>
                 <View
@@ -322,7 +323,7 @@ export function InteractiveMapView({ businesses }: InteractiveMapViewProps) {
                   }`}
                 >
                   <Text className={`text-[10px] font-bold ${isDark ? 'text-brand-300' : 'text-brand-700'}`}>
-                    {selectedBusiness.reviewCount ? `${selectedBusiness.reviewCount} değerlendirme` : 'Henüz değerlendirme yok'}
+                    {selectedBusiness.reviewCount ? tt("{0} değerlendirme", selectedBusiness.reviewCount) : tt("Henüz değerlendirme yok")}
                   </Text>
                 </View>
               </View>
@@ -342,7 +343,7 @@ export function InteractiveMapView({ businesses }: InteractiveMapViewProps) {
             >
               <Ionicons name="navigate" size={14} color={isDark ? '#E3DBD0' : '#383129'} />
               <Text className={`text-xs font-bold ml-1 ${isDark ? 'text-ink-200' : 'text-ink-800'}`}>
-                Yol Tarifi
+                {tt("Yol Tarifi")}
               </Text>
             </TouchableOpacity>
 
@@ -353,7 +354,7 @@ export function InteractiveMapView({ businesses }: InteractiveMapViewProps) {
               }`}
             >
               <Text className={`text-xs font-bold ${isDark ? 'text-ink-200' : 'text-ink-800'}`}>
-                Detayları İncele
+                {tt("Detayları İncele")}
               </Text>
             </TouchableOpacity>
 
@@ -361,7 +362,7 @@ export function InteractiveMapView({ businesses }: InteractiveMapViewProps) {
               onPress={() => router.push(`/booking/${selectedBusiness.id}` as any)}
               className="flex-1 py-2.5 bg-brand-600 rounded-xl items-center justify-center shadow-sm"
             >
-              <Text className="text-xs font-bold text-white">Randevu Al</Text>
+              <Text className="text-xs font-bold text-white">{tt("Randevu Al")}</Text>
             </TouchableOpacity>
           </View>
         </View>

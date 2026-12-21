@@ -34,6 +34,7 @@ import type { Business } from '@/types';
 import { directionsUrl } from '@/utils/calendar';
 import { firstOpenSlot } from '@/utils/slots';
 import { stripEmoji } from '@/utils/text';
+import { hoursLabel, locale, relDate, tt } from '@/utils/i18n';
 
 function Section({ title, children, right }: { title: string; children: React.ReactNode; right?: React.ReactNode }) {
   const { isDark } = useTheme();
@@ -74,7 +75,7 @@ function ContactCard({ business }: { business: Business }) {
         fallback={
           <Pressable onPress={() => Linking.openURL(directionsUrl(business))} className={`flex-1 items-center justify-center ${isDark ? 'bg-ink-800' : 'bg-ink-100'}`}>
             <Ionicons name="map-outline" size={26} color={isDark ? '#8C8276' : '#655C52'} />
-            <Text className={`text-sm mt-2 underline ${isDark ? 'text-ink-200' : 'text-ink-700'}`}>Google Haritalar'da aç</Text>
+            <Text className={`text-sm mt-2 underline ${isDark ? 'text-ink-200' : 'text-ink-700'}`}>{tt("Google Haritalar'da aç")}</Text>
           </Pressable>
         }
       />
@@ -82,13 +83,13 @@ function ContactCard({ business }: { business: Business }) {
         <InfoRow icon="location-outline">
           <Text className={text}>{business.address || business.location}</Text>
           <Pressable onPress={() => Linking.openURL(directionsUrl(business))} accessibilityRole="link">
-            <Text className={`text-sm font-semibold underline ${isDark ? 'text-white' : 'text-ink-950'}`}>Yol tarifi al</Text>
+            <Text className={`text-sm font-semibold underline ${isDark ? 'text-white' : 'text-ink-950'}`}>{tt("Yol tarifi al")}</Text>
           </Pressable>
         </InfoRow>
         {business.phone ? (
           <InfoRow icon="call-outline">
             {tel ? (
-              <Pressable onPress={() => Linking.openURL(tel)} accessibilityRole="link" accessibilityLabel={`Ara: ${business.phone}`}>
+              <Pressable onPress={() => Linking.openURL(tel)} accessibilityRole="link" accessibilityLabel={tt("Ara: {0}", business.phone)}>
                 <Text className={`text-sm font-semibold underline ${isDark ? 'text-white' : 'text-ink-950'}`}>{business.phone}</Text>
               </Pressable>
             ) : (
@@ -97,7 +98,7 @@ function ContactCard({ business }: { business: Business }) {
           </InfoRow>
         ) : null}
         <InfoRow icon="time-outline">
-          <Text className={text}>{business.workingHours || 'Çalışma saatleri belirtilmemiş'}</Text>
+          <Text className={text}>{hoursLabel(business.workingHours) || tt("Çalışma saatleri belirtilmemiş")}</Text>
         </InfoRow>
       </View>
     </View>
@@ -130,13 +131,13 @@ export default function BusinessDetailScreen() {
   if (!business) {
     return (
       <SafeAreaView className={`flex-1 items-center justify-center px-6 ${isDark ? 'bg-ink-950' : 'bg-ink-50'}`}>
-        <Seo title="İşletme bulunamadı" noindex />
-        <Text className={`font-display text-2xl font-bold ${isDark ? 'text-white' : 'text-ink-950'}`}>İşletme bulunamadı</Text>
+        <Seo title={tt("İşletme bulunamadı")} noindex />
+        <Text className={`font-display text-2xl font-bold ${isDark ? 'text-white' : 'text-ink-950'}`}>{tt("İşletme bulunamadı")}</Text>
         <Text className={`text-sm mt-2 text-center ${isDark ? 'text-ink-300' : 'text-ink-600'}`}>
-          Bu işletme kaldırılmış ya da bağlantı hatalı olabilir.
+          {tt("Bu işletme kaldırılmış ya da bağlantı hatalı olabilir.")}
         </Text>
         <View className="mt-5">
-          <Button label="Ana sayfaya dön" variant="dark" onPress={() => router.push('/(tabs)')} />
+          <Button label={tt("Ana sayfaya dön")} variant="dark" onPress={() => router.push('/(tabs)')} />
         </View>
       </SafeAreaView>
     );
@@ -162,7 +163,7 @@ export default function BusinessDetailScreen() {
   const slot = firstOpenSlot(business);
   const district = businessDistrict(business);
   const city = businessCity(business);
-  const cat = categoryName(business.categoryId);
+  const cat = tt(categoryName(business.categoryId));
   const districtPlace = placeOf(city, district);
   const cityPlace = placeOf(city);
   const copy = businessPageCopy(business);
@@ -174,13 +175,13 @@ export default function BusinessDetailScreen() {
 
   const toggleFav = () => {
     toggleFavorite(business.id);
-    showToast(isFav ? 'Favorilerden çıkarıldı' : 'Favorilere eklendi', business.name, isFav ? 'info' : 'success');
+    showToast(isFav ? tt("Favorilerden çıkarıldı") : tt("Favorilere eklendi"), business.name, isFav ? 'info' : 'success');
   };
 
   const followStaff = (staffId: string, staffName: string) => {
     const on = followedStaffIds.includes(staffId);
     setFollowedStaffIds((prev) => (on ? prev.filter((s) => s !== staffId) : [...prev, staffId]));
-    showToast(on ? 'Takip bırakıldı' : 'Takip ediliyor', on ? `${staffName} için bildirimler kapandı.` : `${staffName} boş saat açınca haber vereceğiz.`, on ? 'info' : 'success');
+    showToast(on ? tt("Takip bırakıldı") : tt("Takip ediliyor"), on ? tt("{0} için bildirimler kapandı.", staffName) : tt("{0} boş saat açınca haber vereceğiz.", staffName), on ? 'info' : 'success');
   };
 
   const muted = isDark ? 'text-ink-400' : 'text-ink-500';
@@ -224,10 +225,10 @@ export default function BusinessDetailScreen() {
               {business.reviewCount ? (
                 <>
                   <Text className={`text-[15px] font-semibold ml-1 ${strong}`}>{business.rating.toFixed(1)}</Text>
-                  <Text className={`text-[15px] ml-1 ${muted}`}>({business.reviewCount} değerlendirme)</Text>
+                  <Text className={`text-[15px] ml-1 ${muted}`}>({business.reviewCount} {tt("değerlendirme)")}</Text>
                 </>
               ) : (
-                <Text className={`text-[15px] ml-1 ${muted}`}>Henüz değerlendirme yok</Text>
+                <Text className={`text-[15px] ml-1 ${muted}`}>{tt("Henüz değerlendirme yok")}</Text>
               )}
             </View>
             <Text className={`text-[15px] ${muted}`}>·</Text>
@@ -237,13 +238,13 @@ export default function BusinessDetailScreen() {
             {business.verified ? (
               <View className="flex-row items-center">
                 <Ionicons name="checkmark-circle" size={16} color="#C2410C" />
-                <Text className={`text-[13px] font-semibold ml-1 ${body}`}>Doğrulanmış işletme</Text>
+                <Text className={`text-[13px] font-semibold ml-1 ${body}`}>{tt("Doğrulanmış işletme")}</Text>
               </View>
             ) : null}
           </View>
         </View>
         <View className="flex-row items-center" style={{ gap: 8 }}>
-          {canManage ? <Button label="Yönet" icon="settings-outline" variant="outline" size="sm" onPress={() => { setActiveBusinessId(business.id); router.push('/owner/dashboard' as any); }} /> : null}
+          {canManage ? <Button label={tt("Yönet")} icon="settings-outline" variant="outline" size="sm" onPress={() => { setActiveBusinessId(business.id); router.push('/owner/dashboard' as any); }} /> : null}
           <View className={`h-10 w-10 rounded-full items-center justify-center border ${isDark ? 'border-ink-700' : 'border-ink-300'}`}>
             <AnimatedHeart filled={isFav} size={20} idleColor={isDark ? '#E3DBD0' : '#1C1814'} onToggle={toggleFav} />
           </View>
@@ -253,7 +254,7 @@ export default function BusinessDetailScreen() {
   );
 
   const services = (
-    <Section title="Hizmetler">
+    <Section title={tt("Hizmetler")}>
       <View className={`rounded-xl border ${card}`}>
         {(business.services || []).map((service, i) => {
           const isSel = selected?.id === service.id;
@@ -275,8 +276,8 @@ export default function BusinessDetailScreen() {
                 <Text className={`text-[13px] leading-5 mt-0.5 ${muted}`}>{service.description}</Text>
               </View>
               <View className="items-end">
-                <Text className={`text-[15px] font-semibold tabular-nums ${strong}`}>{service.price.toLocaleString('tr-TR')} ₺</Text>
-                <Text className={`text-[13px] ${muted}`}>{service.durationMinutes} dk</Text>
+                <Text className={`text-[15px] font-semibold tabular-nums ${strong}`}>{service.price.toLocaleString(locale)} ₺</Text>
+                <Text className={`text-[13px] ${muted}`}>{tt("{0} dk", service.durationMinutes)}</Text>
               </View>
             </Pressable>
           );
@@ -286,7 +287,7 @@ export default function BusinessDetailScreen() {
   );
 
   const summary = business.aiSummaryDetail || business.aiSummary ? (
-    <Section title="Yorumlardan öne çıkanlar">
+    <Section title={tt("Yorumlardan öne çıkanlar")}>
       <View className={`rounded-xl border p-5 ${card}`}>
         <Text className={`text-[15px] leading-6 ${body}`}>{business.aiSummaryDetail?.highlight || business.aiSummary}</Text>
         {business.aiSummaryDetail?.topStrengths?.length ? (
@@ -304,7 +305,7 @@ export default function BusinessDetailScreen() {
   ) : null;
 
   const staff = business.staffList?.length ? (
-    <Section title="Ekip">
+    <Section title={tt("Ekip")}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>
         {business.staffList.map((st) => {
           const on = followedStaffIds.includes(st.id);
@@ -334,7 +335,7 @@ export default function BusinessDetailScreen() {
                 className={`mt-3 h-9 rounded-lg flex-row items-center justify-center border ${on ? (isDark ? 'bg-white border-white' : 'bg-ink-950 border-ink-950') : isDark ? 'border-ink-600' : 'border-ink-300'}`}
               >
                 <Ionicons name={on ? 'checkmark' : 'notifications-outline'} size={14} color={on ? (isDark ? '#17130F' : '#FFFFFF') : isDark ? '#E3DBD0' : '#1C1814'} />
-                <Text className={`text-[13px] font-semibold ml-1.5 ${on ? (isDark ? 'text-ink-950' : 'text-white') : strong}`}>{on ? 'Takip ediliyor' : 'Takip et'}</Text>
+                <Text className={`text-[13px] font-semibold ml-1.5 ${on ? (isDark ? 'text-ink-950' : 'text-white') : strong}`}>{on ? tt("Takip ediliyor") : tt("Takip et")}</Text>
               </Pressable>
             </View>
           );
@@ -345,12 +346,12 @@ export default function BusinessDetailScreen() {
 
   const reviews = (
     <Section
-      title="Değerlendirmeler"
+      title={tt("Değerlendirmeler")}
       right={
         reviewable ? (
-          <Button label="Değerlendir" icon="star-outline" size="sm" variant={isDark ? 'inverse' : 'dark'} onPress={() => router.push(`/review/${reviewable.id}` as any)} />
+          <Button label={tt("Değerlendir")} icon="star-outline" size="sm" variant={isDark ? 'inverse' : 'dark'} onPress={() => router.push(`/review/${reviewable.id}` as any)} />
         ) : (
-          <Text className={`text-[13px] ${muted}`}>{business.reviewCount} değerlendirme</Text>
+          <Text className={`text-[13px] ${muted}`}>{business.reviewCount} {tt("değerlendirme")}</Text>
         )
       }
     >
@@ -360,7 +361,7 @@ export default function BusinessDetailScreen() {
             <View key={rev.id} className={`p-4 ${i ? (isDark ? 'border-t border-ink-800' : 'border-t border-ink-100') : ''}`}>
               <View className="flex-row items-center justify-between">
                 <Text className={`text-sm font-semibold ${strong}`}>{rev.userName}</Text>
-                <View className="flex-row" accessibilityLabel={`${rev.rating} yıldız`}>
+                <View className="flex-row" accessibilityLabel={tt("{0} yıldız", rev.rating)}>
                   {[1, 2, 3, 4, 5].map((n) => (
                     <Ionicons key={n} name={n <= Math.round(rev.rating) ? 'star' : 'star-outline'} size={13} color="#F59E0B" />
                   ))}
@@ -368,13 +369,13 @@ export default function BusinessDetailScreen() {
               </View>
               <Text className={`text-sm leading-6 mt-1.5 ${body}`}>{rev.comment}</Text>
               <Text className={`text-xs mt-2 ${muted}`}>
-                {rev.date} · {rev.source === 'google_maps' ? 'Google Haritalar' : rev.source === 'sample' ? 'Örnek değerlendirme' : 'Bookly müşterisi'}
+                {relDate(rev.date)} · {rev.source === 'google_maps' ? tt("Google Haritalar") : rev.source === 'sample' ? tt("Örnek değerlendirme") : tt("Bookly müşterisi")}
               </Text>
             </View>
           ))}
         </View>
       ) : (
-        <Text className={`text-sm ${muted}`}>Henüz değerlendirme yok.</Text>
+        <Text className={`text-sm ${muted}`}>{tt("Henüz değerlendirme yok.")}</Text>
       )}
     </Section>
   );
@@ -382,7 +383,7 @@ export default function BusinessDetailScreen() {
   const about = (
     <>
       {business.aboutText ? (
-        <Section title="Hakkında">
+        <Section title={tt("Hakkında")}>
           <Text className={`text-[15px] leading-7 ${body}`}>{business.aboutText}</Text>
           {business.amenities?.length ? (
             <View className="flex-row flex-wrap mt-4" style={{ gap: 8 }}>
@@ -402,45 +403,45 @@ export default function BusinessDetailScreen() {
     <View className={`rounded-xl border p-5 ${card}`}>
       {selected ? (
         <>
-          <Text className={`text-xs font-semibold ${muted}`}>Seçili hizmet</Text>
+          <Text className={`text-xs font-semibold ${muted}`}>{tt("Seçili hizmet")}</Text>
           <Text className={`text-[17px] font-semibold mt-1 ${strong}`}>{selected.name}</Text>
           <Text className={`text-sm mt-1 ${muted}`}>
-            {selected.durationMinutes} dk · <Text className={`font-semibold ${strong}`}>{selected.price.toLocaleString('tr-TR')} ₺</Text>
+            {selected.durationMinutes} {tt("dk ·")}{" "}<Text className={`font-semibold ${strong}`}>{selected.price.toLocaleString(locale)} ₺</Text>
           </Text>
         </>
       ) : null}
       {slot ? (
         <View className="flex-row items-center mt-4">
           <View className="h-2 w-2 rounded-full bg-emerald-500 mr-2" />
-          <Text className={`text-sm ${body}`}>İlk boş saat: {slot.label}</Text>
+          <Text className={`text-sm ${body}`}>{tt("İlk boş saat:")}{" "}{slot.label}</Text>
         </View>
       ) : null}
       <View className="mt-4">
-        <Button label={isClosed ? 'Şu an randevu alınmıyor' : 'Saat seç ve randevu al'} size="lg" full disabled={isClosed} onPress={book} />
+        <Button label={isClosed ? tt("Şu an randevu alınmıyor") : tt("Saat seç ve randevu al")} size="lg" full disabled={isClosed} onPress={book} />
       </View>
       <View className="flex-row mt-2.5" style={{ gap: 8 }}>
         {tel ? (
           <View className="flex-1">
-            <Button label="Ara" icon="call-outline" variant="outline" full onPress={() => Linking.openURL(tel)} role="link" />
+            <Button label={tt("Ara")} icon="call-outline" variant="outline" full onPress={() => Linking.openURL(tel)} role="link" />
           </View>
         ) : null}
         <View className="flex-1">
-          <Button label="Soru sor" icon="chatbubble-outline" variant="outline" full onPress={() => router.push(`/chat/${business.id}` as any)} />
+          <Button label={tt("Soru sor")} icon="chatbubble-outline" variant="outline" full onPress={() => router.push(`/chat/${business.id}` as any)} />
         </View>
       </View>
-      <Text className={`text-xs leading-5 mt-3 ${muted}`}>Randevundan 2 saat öncesine kadar ücretsiz iptal edebilirsin.</Text>
+      <Text className={`text-xs leading-5 mt-3 ${muted}`}>{tt("Randevundan 2 saat öncesine kadar ücretsiz iptal edebilirsin.")}</Text>
     </View>
   );
 
   const similarBlock = similar.length ? (
-    <Section title={`${city} içinde benzer işletmeler`}>
+    <Section title={tt("{0} içinde benzer işletmeler", city)}>
       <View style={{ gap: 10 }}>
         {similar.map((b) => (
           <Pressable key={b.id} onPress={() => router.push(`/business/${b.id}` as any)} accessibilityRole="link" className={`flex-row items-center rounded-xl border p-3 ${card} ${isDark ? 'hover:border-ink-600' : 'hover:border-ink-400'}`}>
             <CoverImage uri={b.imageUrl} categoryId={b.categoryId} className="h-14 w-14 rounded-lg" iconSize={20} />
             <View className="flex-1 ml-3">
               <Text className={`text-[15px] font-semibold ${strong}`} numberOfLines={1}>{b.name}</Text>
-              <Text className={`text-[13px] ${muted}`} numberOfLines={1}>{businessDistrict(b)} · {b.reviewCount ? `★ ${b.rating.toFixed(1)} (${b.reviewCount})` : 'Yeni'}</Text>
+              <Text className={`text-[13px] ${muted}`} numberOfLines={1}>{businessDistrict(b)} · {b.reviewCount ? `★ ${b.rating.toFixed(1)} (${b.reviewCount})` : tt("Yeni")}</Text>
             </View>
             <Ionicons name="chevron-forward" size={16} color="#8C8276" />
           </Pressable>
@@ -452,11 +453,11 @@ export default function BusinessDetailScreen() {
   // Fotoğraflar bölümü: masaüstünde sahibi en üste koyduysa büyük galeri, başka yere koyduysa ızgara
   const heroPhotos = layout.order[0] === 'photos' && !layout.hidden.includes('photos');
   const photosGrid = photoList.length || business.beforeAfterGallery?.length ? (
-    <Section title="Fotoğraflar">
+    <Section title={tt("Fotoğraflar")}>
       <View className="flex-row flex-wrap -m-1">
         {photoList.map((u, i) => (
           <View key={`${u}-${i}`} className="p-1" style={{ width: isDesktop ? '33.33%' : '50%' }}>
-            <CoverImage alt={`${business.name} fotoğraf ${i + 1}`} uri={u} categoryId={business.categoryId} className="w-full rounded-lg" style={{ aspectRatio: 4 / 3 }} iconSize={28} />
+            <CoverImage alt={tt("{0} fotoğraf {1}", business.name, i + 1)} uri={u} categoryId={business.categoryId} className="w-full rounded-lg" style={{ aspectRatio: 4 / 3 }} iconSize={28} />
           </View>
         ))}
       </View>
@@ -494,11 +495,11 @@ export default function BusinessDetailScreen() {
     <View className={`flex-row items-center flex-wrap rounded-lg border px-4 py-3 ${isDesktop ? 'mb-5' : 'mb-4'} ${isDark ? 'bg-ink-900 border-ink-700' : 'bg-white border-ink-300'}`} style={{ gap: 10 }}>
       <Ionicons name={currentUserRole === 'admin' ? 'shield-checkmark-outline' : 'storefront-outline'} size={17} color={isDark ? '#E3DBD0' : '#383129'} />
       <Text className={`flex-1 text-[14px] ${strong}`} style={{ minWidth: 180 }}>
-        {currentUserRole === 'admin' ? 'Yönetici olarak görüntülüyorsun' : 'Bu senin işletmen'}
-        {business.verificationStatus !== 'approved' ? <Text className={muted}> · {business.verificationStatus === 'rejected' ? 'yayında değil' : 'onay bekliyor'}</Text> : null}
+        {currentUserRole === 'admin' ? tt("Yönetici olarak görüntülüyorsun") : tt("Bu senin işletmen")}
+        {business.verificationStatus !== 'approved' ? <Text className={muted}> · {business.verificationStatus === 'rejected' ? tt("yayında değil") : tt("onay bekliyor")}</Text> : null}
       </Text>
-      <Button label="Vitrini düzenle" size="sm" icon="color-palette-outline" onPress={() => router.push((currentUserRole === 'admin' ? `/owner/vitrin?id=${business.id}` : '/owner/vitrin') as any)} />
-      <Button label="Panel" size="sm" variant="outline" onPress={() => router.push((currentUserRole === 'admin' ? `/owner/dashboard?id=${business.id}` : '/owner/dashboard') as any)} />
+      <Button label={tt("Vitrini düzenle")} size="sm" icon="color-palette-outline" onPress={() => router.push((currentUserRole === 'admin' ? `/owner/vitrin?id=${business.id}` : '/owner/vitrin') as any)} />
+      <Button label={tt("Panel")} size="sm" variant="outline" onPress={() => router.push((currentUserRole === 'admin' ? `/owner/dashboard?id=${business.id}` : '/owner/dashboard') as any)} />
     </View>
   ) : null;
 
@@ -529,10 +530,10 @@ export default function BusinessDetailScreen() {
             ) : null}
             {heroPhotos ? (
               <View className="flex-row mt-6" style={{ gap: 8, height: 400 }}>
-                <CoverImage alt={`${business.name} fotoğrafı`} uri={business.imageUrl} categoryId={business.categoryId} className="flex-[2] rounded-l-xl" iconSize={64} />
+                <CoverImage alt={tt("{0} fotoğrafı", business.name)} uri={business.imageUrl} categoryId={business.categoryId} className="flex-[2] rounded-l-xl" iconSize={64} />
                 <View className="flex-1" style={{ gap: 8 }}>
-                  <CoverImage alt={`${business.name} içeriden`} uri={business.gallery?.[0] || business.beforeAfterGallery?.[0]?.afterImage} categoryId={business.categoryId} className="flex-1 rounded-tr-xl" iconSize={32} />
-                  <CoverImage alt={`${business.name} hizmet fotoğrafı`} uri={business.gallery?.[1] || business.beforeAfterGallery?.[1]?.afterImage} categoryId={business.categoryId} className="flex-1 rounded-br-xl" iconSize={32} />
+                  <CoverImage alt={tt("{0} içeriden", business.name)} uri={business.gallery?.[0] || business.beforeAfterGallery?.[0]?.afterImage} categoryId={business.categoryId} className="flex-1 rounded-tr-xl" iconSize={32} />
+                  <CoverImage alt={tt("{0} hizmet fotoğrafı", business.name)} uri={business.gallery?.[1] || business.beforeAfterGallery?.[1]?.afterImage} categoryId={business.categoryId} className="flex-1 rounded-br-xl" iconSize={32} />
                 </View>
               </View>
             ) : null}
@@ -541,7 +542,7 @@ export default function BusinessDetailScreen() {
               <View className="flex-1">
                 {isClosed ? (
                   <View className={`mt-8 rounded-lg border px-4 py-3 ${isDark ? 'border-ink-700' : 'border-ink-300 bg-white'}`}>
-                    <Text className={`text-sm ${body}`}>Bu işletme şu anda yeni randevu almıyor.</Text>
+                    <Text className={`text-sm ${body}`}>{tt("Bu işletme şu anda yeni randevu almıyor.")}</Text>
                   </View>
                 ) : null}
                 {ordered(true)}
@@ -567,11 +568,11 @@ export default function BusinessDetailScreen() {
       {seo}
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
         <View className="relative">
-          <CoverImage alt={`${business.name} fotoğrafı`} uri={business.imageUrl} categoryId={business.categoryId} className="w-full" style={{ aspectRatio: 4 / 3 }} iconSize={56} />
+          <CoverImage alt={tt("{0} fotoğrafı", business.name)} uri={business.imageUrl} categoryId={business.categoryId} className="w-full" style={{ aspectRatio: 4 / 3 }} iconSize={56} />
           <Pressable
             onPress={() => (router.canGoBack() ? router.back() : router.push('/(tabs)'))}
             accessibilityRole="button"
-            accessibilityLabel="Geri dön"
+            accessibilityLabel={tt("Geri dön")}
             className="absolute top-4 left-4 h-10 w-10 rounded-full bg-white items-center justify-center shadow-md"
           >
             <Ionicons name="arrow-back" size={19} color="#17130F" />
@@ -588,11 +589,11 @@ export default function BusinessDetailScreen() {
           ) : null}
           <View className="flex-row mt-5" style={{ gap: 8 }}>
             <View className="flex-1">
-              <Button label="Soru sor" icon="chatbubble-outline" variant="outline" full onPress={() => router.push(`/chat/${business.id}` as any)} />
+              <Button label={tt("Soru sor")} icon="chatbubble-outline" variant="outline" full onPress={() => router.push(`/chat/${business.id}` as any)} />
             </View>
             {tel ? (
               <View className="flex-1">
-                <Button label="Ara" icon="call-outline" variant="outline" full onPress={() => Linking.openURL(tel)} role="link" />
+                <Button label={tt("Ara")} icon="call-outline" variant="outline" full onPress={() => Linking.openURL(tel)} role="link" />
               </View>
             ) : null}
           </View>
@@ -611,16 +612,16 @@ export default function BusinessDetailScreen() {
           {selected ? (
             <>
               <Text className={`text-[13px] ${muted}`} numberOfLines={1}>{selected.name}</Text>
-              <Text className={`text-[17px] font-semibold ${strong}`}>{selected.price.toLocaleString('tr-TR')} ₺</Text>
+              <Text className={`text-[17px] font-semibold ${strong}`}>{selected.price.toLocaleString(locale)} ₺</Text>
             </>
           ) : null}
         </View>
         {tel ? (
-          <Pressable onPress={() => Linking.openURL(tel)} accessibilityRole="link" accessibilityLabel={`Ara: ${business.phone}`} className={`h-12 w-12 rounded-lg border items-center justify-center ${isDark ? 'border-ink-700' : 'border-ink-300'}`}>
+          <Pressable onPress={() => Linking.openURL(tel)} accessibilityRole="link" accessibilityLabel={tt("Ara: {0}", business.phone)} className={`h-12 w-12 rounded-lg border items-center justify-center ${isDark ? 'border-ink-700' : 'border-ink-300'}`}>
             <Ionicons name="call-outline" size={20} color={isDark ? '#E3DBD0' : '#1C1814'} />
           </Pressable>
         ) : null}
-        <Button label={isClosed ? 'Kapalı' : 'Randevu al'} size="lg" disabled={isClosed} onPress={book} />
+        <Button label={isClosed ? tt("Kapalı") : tt("Randevu al")} size="lg" disabled={isClosed} onPress={book} />
       </View>
     </SafeAreaView>
   );

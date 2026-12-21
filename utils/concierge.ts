@@ -7,6 +7,7 @@
 import { categories } from '@/data/mock';
 import type { Business } from '@/types';
 import { api } from '@/utils/api';
+import { tt } from '@/utils/i18n';
 
 const CATEGORY_KEYWORDS: Record<string, string[]> = {
   hair: ['saç', 'kuaför', 'kesim', 'boya', 'fön', 'ombre', 'keratin'],
@@ -79,13 +80,13 @@ export function ruleBasedMatch(query: string, all: Business[]): ConciergeResult 
     .slice(0, 3)
     .map((x) => x.b);
 
-  const catLabel = wantedCats.length && scored[0] ? categories.find((c) => c.id === scored[0].categoryId)?.label : null;
+  const catLabel = wantedCats.length && scored[0] ? tt(categories.find((c) => c.id === scored[0].categoryId)?.label || '') : null;
   let reply: string;
   if (scored.length === 0) {
-    reply = 'Bu isteğe uyan onaylı bir işletme bulamadım. Hizmeti veya semti biraz farklı yazmayı dener misin?';
+    reply = tt("Bu isteğe uyan onaylı bir işletme bulamadım. Hizmeti veya semti biraz farklı yazmayı dener misin?");
   } else {
-    const parts = [catLabel && `${catLabel} kategorisinde`, budget && `${budget} ₺ bütçeye uygun`].filter(Boolean).join(', ');
-    reply = `${parts ? parts + ' ' : ''}${scored.length === 1 ? 'bir işletme' : `en yüksek puanlı ${scored.length} işletme`} buldum:`;
+    const parts = [catLabel && tt("{0} kategorisinde", catLabel), budget && tt("{0} ₺ bütçeye uygun", budget)].filter(Boolean).join(', ');
+    reply = tt("{0}{1} buldum:", parts ? parts + ' ' : '', scored.length === 1 ? tt("bir işletme") : tt("en yüksek puanlı {0} işletme", scored.length));
     reply = reply.charAt(0).toLocaleUpperCase('tr-TR') + reply.slice(1);
   }
   return { reply, businesses: scored, mode: 'rules' };

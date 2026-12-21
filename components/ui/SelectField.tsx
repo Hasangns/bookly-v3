@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { useTheme } from '@/context/ThemeContext';
+import { tt } from '@/utils/i18n';
 
 type Props = {
   value: string;
@@ -17,7 +18,7 @@ type Props = {
  * Uzun listeler (81 il, ilçeler) için açılır seçim alanı. Liste açılınca yerinde genişler
  * (üstteki öğeleri örtmez); 12'den fazla seçenek varsa arama kutusu çıkar.
  */
-export function SelectField({ value, options, onChange, placeholder = 'Seç', label }: Props) {
+export function SelectField({ value, options, onChange, placeholder = tt("Seç"), label }: Props) {
   const { isDark } = useTheme();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -52,9 +53,9 @@ export function SelectField({ value, options, onChange, placeholder = 'Seç', la
               <TextInput
                 value={query}
                 onChangeText={setQuery}
-                placeholder={`${label} ara`}
+                placeholder={tt("{0} ara", label)}
                 placeholderTextColor="#8C8276"
-                accessibilityLabel={`${label} ara`}
+                accessibilityLabel={tt("{0} ara", label)}
                 autoFocus
                 className={`flex-1 h-11 ml-2 text-[15px] ${text}`}
                 style={{ outlineStyle: 'none' } as any}
@@ -62,7 +63,7 @@ export function SelectField({ value, options, onChange, placeholder = 'Seç', la
             </View>
           ) : null}
           <ScrollView style={{ maxHeight: 240 }} keyboardShouldPersistTaps="handled" nestedScrollEnabled>
-            {shown.length === 0 ? <Text className={`px-4 py-3 text-sm ${muted}`}>Sonuç yok</Text> : null}
+            {shown.length === 0 ? <Text className={`px-4 py-3 text-sm ${muted}`}>{tt("Sonuç yok")}</Text> : null}
             {shown.map((o) => {
               const on = o === value;
               return (

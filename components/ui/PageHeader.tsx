@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { useTheme } from '@/context/ThemeContext';
 import { ThemeIcon } from '@/components/motion/ThemeIcon';
 import { BrandMark } from '@/components/brand/Logo';
+import { tt } from '@/utils/i18n';
 
 interface PageHeaderProps {
   title?: string;
@@ -44,7 +45,7 @@ export function PageHeader({
       }`}
     >
       {showBackButton ? (
-        <TouchableOpacity onPress={handleBack} accessibilityRole="button" accessibilityLabel="Geri dön" className={iconButton}>
+        <TouchableOpacity onPress={handleBack} accessibilityRole="button" accessibilityLabel={tt("Geri dön")} className={iconButton}>
           <Ionicons name="chevron-back" size={20} color={isDark ? '#E3DBD0' : '#1C1814'} />
         </TouchableOpacity>
       ) : (
@@ -73,7 +74,7 @@ export function PageHeader({
         <TouchableOpacity
           onPress={toggleTheme}
           accessibilityRole="button"
-          accessibilityLabel={isDark ? 'Açık temaya geç' : 'Koyu temaya geç'}
+          accessibilityLabel={isDark ? tt("Açık temaya geç") : tt("Koyu temaya geç")}
           className={iconButton}
         >
           <ThemeIcon isDark={isDark} size={18} />

@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { Animated, Pressable, View } from 'react-native';
 
 import { NATIVE_DRIVER, useReducedMotion } from './useReducedMotion';
+import { tt } from '@/utils/i18n';
 
 type Props = {
   filled: boolean;
@@ -52,7 +53,7 @@ export function AnimatedHeart({ filled, onToggle, size = 22, idleColor = '#FFFFF
       onPress={onToggle}
       accessibilityRole="button"
       accessibilityState={{ selected: filled }}
-      accessibilityLabel={filled ? 'Favorilerden çıkar' : 'Favorilere ekle'}
+      accessibilityLabel={filled ? tt("Favorilerden çıkar") : tt("Favorilere ekle")}
       hitSlop={10}
       className={`items-center justify-center ${className}`}
     >

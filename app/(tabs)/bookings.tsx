@@ -17,15 +17,16 @@ import { useResponsive } from '@/hooks/useResponsive';
 import type { Appointment } from '@/types';
 import { openGoogleCalendar } from '@/utils/calendar';
 import { canCustomerChange } from '@/utils/dates';
+import { tt, locale, lang } from '@/utils/i18n';
 
-const MONTHS = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
-const DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+const MONTHS = lang === 'en' ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] : ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+const DAYS = [tt("Pazar"), tt("Pazartesi"), tt("Salı"), tt("Çarşamba"), tt("Perşembe"), tt("Cuma"), tt("Cumartesi")];
 
 const STATUS: Record<Appointment['status'], { label: string; color: string }> = {
-  confirmed: { label: 'Onaylandı', color: '#059669' },
-  pending: { label: 'Onay bekliyor', color: '#D97706' },
-  completed: { label: 'Tamamlandı', color: '#655C52' },
-  cancelled: { label: 'İptal edildi', color: '#B91C1C' },
+  confirmed: { label: tt("Onaylandı"), color: '#059669' },
+  pending: { label: tt("Onay bekliyor"), color: '#D97706' },
+  completed: { label: tt("Tamamlandı"), color: '#655C52' },
+  cancelled: { label: tt("İptal edildi"), color: '#B91C1C' },
 };
 
 type Tab = 'upcoming' | 'past' | 'cancelled';
@@ -69,19 +70,19 @@ export default function BookingsScreen() {
   const icon = isDark ? '#E3DBD0' : '#1C1814';
 
   const empty = {
-    upcoming: { title: 'Yaklaşan randevun yok', text: 'Bir işletme seç, boş saatlerden birine dokun; randevun burada görünür.' },
-    past: { title: 'Henüz tamamlanan randevun yok', text: 'Gittiğin randevular burada listelenir; buradan işletmeyi değerlendirebilirsin.' },
-    cancelled: { title: 'İptal edilen randevu yok', text: 'İptal ettiğin randevular burada görünür.' },
+    upcoming: { title: tt("Yaklaşan randevun yok"), text: tt("Bir işletme seç, boş saatlerden birine dokun; randevun burada görünür.") },
+    past: { title: tt("Henüz tamamlanan randevun yok"), text: tt("Gittiğin randevular burada listelenir; buradan işletmeyi değerlendirebilirsin.") },
+    cancelled: { title: tt("İptal edilen randevu yok"), text: tt("İptal ettiğin randevular burada görünür.") },
   }[tab];
 
   return (
     <SafeAreaView className={`flex-1 ${isDark ? 'bg-ink-950' : 'bg-ink-50'}`} edges={isDesktop ? [] : ['top']}>
-      <Seo title="Randevularım" noindex />
+      <Seo title={tt("Randevularım")} noindex />
       {isDesktop ? null : (
         <View className={`px-4 py-3 border-b flex-row items-center ${isDark ? 'bg-ink-950 border-ink-800' : 'bg-white border-ink-200'}`} style={{ gap: 10 }}>
           <BrandMark size={32} />
           <Text accessibilityRole="header" className={`text-[17px] font-semibold ${strong}`}>
-            Randevularım
+            {tt("Randevularım")}
           </Text>
         </View>
       )}
@@ -90,9 +91,9 @@ export default function BookingsScreen() {
           {isDesktop ? (
             <View className="flex-row items-end justify-between mb-6">
               <Text accessibilityRole="header" aria-level={1} className={`font-display text-[40px] font-extrabold ${strong}`}>
-                Randevularım
+                {tt("Randevularım")}
               </Text>
-              <Button label="Yeni randevu" icon="add" variant="outline" onPress={() => router.push('/')} />
+              <Button label={tt("Yeni randevu")} icon="add" variant="outline" onPress={() => router.push('/')} />
             </View>
           ) : null}
 
@@ -100,23 +101,23 @@ export default function BookingsScreen() {
             <PillGlide
               variant="tab"
               items={[
-                { id: 'upcoming', label: `Yaklaşan (${groups.upcoming.length})` },
-                { id: 'past', label: `Geçmiş (${groups.past.length})` },
-                { id: 'cancelled', label: `İptal edilen (${groups.cancelled.length})` },
+                { id: 'upcoming', label: tt("Yaklaşan ({0})", groups.upcoming.length) },
+                { id: 'past', label: tt("Geçmiş ({0})", groups.past.length) },
+                { id: 'cancelled', label: tt("İptal edilen ({0})", groups.cancelled.length) },
               ]}
               selectedId={tab}
               onSelect={(id) => setTab(id as Tab)}
               isDark={isDark}
-              accessibilityLabel="Randevu listesi"
+              accessibilityLabel={tt("Randevu listesi")}
             />
           </ScrollView>
 
           {!user.isLoggedIn ? (
             <View className={`rounded-xl border p-6 mb-5 ${isDark ? 'bg-ink-900 border-ink-800' : 'bg-white border-ink-200'}`}>
-              <Text className={`text-[15px] font-semibold ${strong}`}>Randevularını her cihazda gör</Text>
-              <Text className={`text-sm mt-1 leading-6 ${muted}`}>Giriş yaptığında randevuların hesabına kaydedilir ve hatırlatma alırsın.</Text>
+              <Text className={`text-[15px] font-semibold ${strong}`}>{tt("Randevularını her cihazda gör")}</Text>
+              <Text className={`text-sm mt-1 leading-6 ${muted}`}>{tt("Giriş yaptığında randevuların hesabına kaydedilir ve hatırlatma alırsın.")}</Text>
               <View className="mt-4 items-start">
-                <Button label="Giriş yap" variant="dark" onPress={() => router.push({ pathname: '/auth/modal', params: { mode: 'login' } } as any)} />
+                <Button label={tt("Giriş yap")} variant="dark" onPress={() => router.push({ pathname: '/auth/modal', params: { mode: 'login' } } as any)} />
               </View>
             </View>
           ) : null}
@@ -135,7 +136,7 @@ export default function BookingsScreen() {
               </Text>
               {tab === 'upcoming' ? (
                 <View className="mt-5">
-                  <Button label="İşletmeleri keşfet" onPress={() => router.push('/')} />
+                  <Button label={tt("İşletmeleri keşfet")} onPress={() => router.push('/')} />
                 </View>
               ) : null}
             </View>
@@ -164,53 +165,53 @@ export default function BookingsScreen() {
                             {apt.serviceName}
                             {apt.staffMemberName ? ` · ${apt.staffMemberName}` : ''}
                           </Text>
-                          <Text className={`text-sm font-semibold mt-1.5 tabular-nums ${strong}`}>{apt.price.toLocaleString('tr-TR')} ₺</Text>
+                          <Text className={`text-sm font-semibold mt-1.5 tabular-nums ${strong}`}>{apt.price.toLocaleString(locale)} ₺</Text>
                         </View>
                       </Pressable>
 
                       <View className={`flex-row flex-wrap items-center mt-4 pt-4 border-t ${isDark ? 'border-ink-800' : 'border-ink-100'}`} style={{ gap: 8 }}>
                         <Pressable onPress={() => router.push(`/receipt/${apt.id}` as any)} className={action} accessibilityRole="link">
                           <Ionicons name="document-text-outline" size={15} color={icon} />
-                          <Text className={actionText}>Ayrıntılar</Text>
+                          <Text className={actionText}>{tt("Ayrıntılar")}</Text>
                         </Pressable>
                         {apt.status === 'confirmed' ? (
                           <Pressable onPress={() => openGoogleCalendar(apt, business)} className={action} accessibilityRole="link">
                             <Ionicons name="calendar-outline" size={15} color={icon} />
-                            <Text className={actionText}>Takvime ekle</Text>
+                            <Text className={actionText}>{tt("Takvime ekle")}</Text>
                           </Pressable>
                         ) : null}
                         <Pressable onPress={() => router.push(`/chat/${apt.businessId}` as any)} className={action} accessibilityRole="link">
                           <Ionicons name="chatbubble-outline" size={15} color={icon} />
-                          <Text className={actionText}>Mesaj</Text>
+                          <Text className={actionText}>{tt("Mesaj")}</Text>
                         </Pressable>
                         <View className="flex-1" />
                         {changeable ? (
                           <>
                             <Pressable onPress={() => router.push(`/reschedule/${apt.id}` as any)} className={action} accessibilityRole="button">
                               <Ionicons name="time-outline" size={15} color={icon} />
-                              <Text className={actionText}>Saati değiştir</Text>
+                              <Text className={actionText}>{tt("Saati değiştir")}</Text>
                             </Pressable>
                             <HoldToConfirm
-                              label="İptal et"
-                              holdingLabel="Bırakma…"
+                              label={tt("İptal et")}
+                              holdingLabel={tt("Bırakma…")}
                               onConfirm={() => {
                                 cancelAppointment(apt.id);
-                                showToast('Randevu iptal edildi', `${apt.businessName} randevun iptal edildi, saat yeniden açıldı.`, 'info');
+                                showToast(tt("Randevu iptal edildi"), tt("{0} randevun iptal edildi, saat yeniden açıldı.", apt.businessName), 'info');
                               }}
                             />
                           </>
                         ) : null}
                         {apt.status === 'confirmed' && !canCustomerChange(apt) ? (
-                          <Text className={`text-[13px] ${muted}`}>Son 2 saatte değişiklik için işletmeyi ara.</Text>
+                          <Text className={`text-[13px] ${muted}`}>{tt("Son 2 saatte değişiklik için işletmeyi ara.")}</Text>
                         ) : null}
                         {apt.status !== 'cancelled' && (apt.status === 'completed' || new Date(`${apt.date}T${apt.timeSlot}:00`).getTime() < Date.now()) ? (
                           businesses.find((b) => b.id === apt.businessId)?.reviews?.some((r) => r.appointmentId === apt.id) ? (
                             <View className="flex-row items-center" style={{ gap: 6 }}>
                               <Ionicons name="checkmark-circle" size={16} color="#059669" />
-                              <Text className={`text-[13px] ${muted}`}>Değerlendirdin</Text>
+                              <Text className={`text-[13px] ${muted}`}>{tt("Değerlendirdin")}</Text>
                             </View>
                           ) : (
-                            <Button label="Değerlendir" icon="star-outline" size="sm" variant="dark" onPress={() => router.push(`/review/${apt.id}` as any)} />
+                            <Button label={tt("Değerlendir")} icon="star-outline" size="sm" variant="dark" onPress={() => router.push(`/review/${apt.id}` as any)} />
                           )
                         ) : null}
                       </View>
