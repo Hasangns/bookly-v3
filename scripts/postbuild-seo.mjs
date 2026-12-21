@@ -31,7 +31,7 @@ process.env.EXPO_PUBLIC_SITE_URL = readEnv('EXPO_PUBLIC_SITE_URL');
 
 // constants/seo.ts, constants/site.ts, data/photos.ts ve data/mock.ts'i geçici ESM dosyalarına çevir
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bookly-seo-'));
-const sources = { seo: 'constants/seo.ts', site: 'constants/site.ts', photos: 'data/photos.ts', provinces: 'data/provinces.ts', generated: 'data/generated.ts', mock: 'data/mock.ts' };
+const sources = { seo: 'constants/seo.ts', site: 'constants/site.ts', photos: 'data/photos.ts', provinces: 'data/provinces.ts', generated: 'data/generated.ts', sampleReviews: 'data/sampleReviews.ts', mock: 'data/mock.ts' };
 for (const [name, rel] of Object.entries(sources)) {
   let code = ts.transpileModule(fs.readFileSync(path.join(ROOT, rel), 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
@@ -42,6 +42,7 @@ for (const [name, rel] of Object.entries(sources)) {
     .replace(/from ['"]\.\/photos['"]/g, "from './photos.mjs'")
     .replace(/from ['"]\.\/provinces['"]/g, "from './provinces.mjs'")
     .replace(/from ['"]\.\/generated['"]/g, "from './generated.mjs'")
+    .replace(/from ['"]\.\/sampleReviews['"]/g, "from './sampleReviews.mjs'")
     .replace(/^import .* from ['"](\.\.\/types|@\/types)['"];?$/gm, '');
   fs.writeFileSync(path.join(tmp, `${name}.mjs`), code);
 }
