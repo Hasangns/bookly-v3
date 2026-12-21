@@ -24,6 +24,8 @@ export default function ConversationPage() {
   const { isDark } = useTheme();
   const { isDesktop } = useResponsive();
   const owner = currentUserRole === 'business_owner';
+  // Mesajlaşma müşteri ile işletme arasında: yönetici yazamaz, işletme sahibi yalnızca kendisine yazan müşteriye cevap verir
+  const blocked = user.isLoggedIn && (currentUserRole === 'admin' || (owner && !customer));
   const business = businesses.find((b) => b.id === businessId);
 
   const [msgs, setMsgs] = useState<Msg[] | null>(null);
@@ -35,7 +37,7 @@ export default function ConversationPage() {
 
   const path = owner ? `/api/messages/${businessId}?customer=${encodeURIComponent(customer || '')}` : `/api/messages/${businessId}`;
   const load = useCallback(async () => {
-    if (!user.isLoggedIn) return;
+    if (!user.isLoggedIn || blocked) return;
     try {
       const r = await api<{ messages: Msg[]; customerName?: string }>(path);
       setMsgs(r.messages);
@@ -44,7 +46,7 @@ export default function ConversationPage() {
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Sunucuya ulaşılamadı.');
     }
-  }, [path, user.isLoggedIn]);
+  }, [path, user.isLoggedIn, blocked]);
 
   useEffect(() => {
     load();
@@ -104,6 +106,21 @@ export default function ConversationPage() {
             <Text className={`text-[15px] ${strong}`}>Mesaj göndermek için giriş yap.</Text>
             <View className="flex-row mt-4">
               <Button label="Giriş yap" variant="dark" onPress={() => router.push('/auth/modal?mode=login' as any)} />
+            </View>
+          </View>
+        ) : blocked ? (
+          <View className="p-6">
+            <Text className={`text-[15px] leading-6 ${strong}`}>
+              {currentUserRole === 'admin'
+                ? 'Yönetici hesabıyla işletmelere mesaj gönderilemez. Mesajlaşma müşteri ile işletme arasındadır; denemek için müşteri hesabıyla giriş yap.'
+                : 'İşletme hesabıyla başka işletmelere mesaj gönderilemez. Müşterilerinden gelen mesajları işletme panelindeki Mesajlar bölümünde görebilirsin.'}
+            </Text>
+            <View className="flex-row mt-4">
+              {owner ? (
+                <Button label="İşletme paneline git" variant="dark" onPress={() => router.push('/owner/dashboard' as any)} />
+              ) : (
+                <Button label="Geri dön" variant="dark" onPress={() => (router.canGoBack() ? router.back() : router.replace('/' as any))} />
+              )}
             </View>
           </View>
         ) : (
